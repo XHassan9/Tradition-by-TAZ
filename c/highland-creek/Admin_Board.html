@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Highland Creek · Admin Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--m:#1f3a5f;--m2:#142843;--g:#1f4d2b;--gold:#c9a14a;--ink:#f6f2ea;--mut:#b9b0a4;--bg:#14110f;--card:#1f1b18;--line:#2f2925;--ok:#3fae5c;--warn:#e0a526;--bad:#e5484d}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:500 16px/1.35 Inter,system-ui,sans-serif}
+.serif{font-family:"Libre Caslon Text",Georgia,serif}button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-rows:auto auto 1fr;min-height:100vh;gap:12px;padding:14px 18px}
+header{display:flex;align-items:center;gap:16px;background:linear-gradient(90deg,var(--m),var(--m2));border-radius:16px;padding:12px 20px}
+header .t{font-size:28px;line-height:1}header .s{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.8;margin-top:4px}
+.sp{flex:1}
+.pill{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border-radius:999px;padding:7px 13px;font-weight:700;font-size:15px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--ok)}.dot.w{background:var(--warn)}.dot.b{background:var(--bad)}
+.clock{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .l{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.kpi .v{font:800 30px Inter;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:13px;color:var(--mut)}.kpi .d b{color:#7fd796}
+main{display:grid;grid-template-columns:330px 1fr 380px;gap:12px;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font:700 13px Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto;color:var(--mut);letter-spacing:.04em;text-transform:none;font-weight:600}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);animation:pl 1.4s infinite}@keyframes pl{50%{opacity:.25}}
+.ctl{margin-bottom:12px}.ctl .lb{font-size:13px;color:var(--mut);font-weight:700;margin-bottom:6px}
+.seg{display:flex;gap:6px}.seg button{flex:1;border:1px solid var(--line);background:#2a2420;color:var(--ink);border-radius:10px;padding:9px 4px;font-weight:700;font-size:14px}
+.seg button.on{background:var(--ink);color:#1b1408}
+.seg button.on.r{background:var(--bad);color:#fff}.seg button.on.y{background:var(--warn);color:#1b1408}.seg button.on.g{background:var(--ok);color:#0c1a10}
+.ltb{width:100%;border:0;border-radius:14px;padding:16px;font-weight:800;font-size:17px;color:#fff;background:linear-gradient(90deg,#b42318,#7a1418)}
+.ltb.clear{background:var(--g)}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.log{max-height:260px;overflow:auto}.log div{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.log span{color:var(--mut);margin-right:8px;font-variant-numeric:tabular-nums}
+/* course */
+.nine{background:#1a2a1e;border:1px solid #27402d;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.nine .lab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9cc6a6;font-weight:700}
+.holes{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:8px;min-height:150px}
+.hole{background:#22382a;border-radius:10px;display:flex;flex-direction:column;align-items:center;padding:6px 2px;gap:4px}
+.hole .hn{font-weight:800;font-size:16px}.hole .hp{font-size:10px;color:#9cc6a6}
+.grp{width:100%;max-width:60px;border-radius:6px;font-size:10.5px;font-weight:700;text-align:center;padding:3px 2px;color:#0c1a10;background:#7fd796;line-height:1.15}
+.grp.w{background:#f0c25a}.grp.b{background:#ff8a8a}
+.att{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.att .x{flex:1}.att small{display:block;color:var(--mut)}
+.mbtn{border:0;border-radius:10px;padding:8px 12px;font-weight:800;background:var(--gold);color:#1b1408;font-size:14px}
+.mbtn.done{background:#2a2420;color:var(--mut)}
+/* grill */
+.q3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.q3 div{background:#2a2420;border-radius:12px;padding:10px;text-align:center}.q3 b{display:block;font:800 28px Inter}.q3 span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.ord{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ord .no{font-weight:800;font-size:17px;width:46px}.ord .s{margin-left:auto;font-weight:700;font-size:12px;border-radius:999px;padding:2px 8px}
+.s.new{background:#4a1416;color:#ffb3b3}.s.cooking{background:#3a2d10;color:#f0c25a}.s.ready{background:#18301f;color:#7fd796}.s.done{background:#2a2420;color:var(--mut)}
+.ap{font-size:11px;font-weight:800;background:#efe3c4;color:#6b4b0e;border-radius:6px;padding:1px 6px}
+/* weather */
+.wx{display:flex;align-items:center;gap:12px}.temp{font:800 44px Inter}.wxd{color:var(--mut);font-size:14px}.wxd b{color:var(--ink);font-size:16px}
+.radar{height:230px;border-radius:12px;overflow:hidden;position:relative;background:#0f1418;border:1px solid var(--line);margin-top:10px}
+.radar iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}
+.radar .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#1b1408;border-radius:14px;padding:12px 18px;font-weight:800;z-index:40;display:none}
+.links{display:flex;gap:8px;flex-wrap:wrap}.links a{color:var(--gold);font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+@media(max-width:1300px){main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}}
+
+.app{display:flex!important;flex-direction:column}
+.atabs{display:flex;gap:6px;flex-wrap:wrap}
+.atabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px}
+.atabs button.on{background:var(--ink);color:#1b1408}
+.hide{display:none!important}
+.x2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.x3{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.tb{width:100%;border-collapse:collapse;font-size:15px}.tb th{font-size:12px;color:var(--mut);text-align:left;letter-spacing:.08em;text-transform:uppercase;padding:6px;border-bottom:1px solid var(--line)}.tb td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}.tb .n{text-align:right;font-variant-numeric:tabular-nums}
+.fl{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.ct{border-radius:10px;padding:7px 4px;text-align:center;font-weight:800;background:#2a2420;border:0;color:var(--ink);font-size:15px}
+.ct small{display:block;font-size:10.5px;font-weight:600;color:var(--mut)}
+.ct.out{background:#1f4d2b}.ct.out small{color:#b9e0c3}.ct.charging{background:#3a2d10}.ct.service{background:#4a1416}.ct.low{outline:2px solid var(--bad)}
+.sm{border:0;border-radius:8px;padding:6px 10px;font-weight:800;font-size:13px;background:var(--gold);color:#1b1408}.sm.g{background:#2a2420;color:var(--ink);border:1px solid var(--line)}
+.tg{width:48px;height:28px;border-radius:99px;border:0;background:var(--ok);position:relative}.tg:after{content:"";position:absolute;top:4px;left:24px;width:20px;height:20px;border-radius:50%;background:#fff}.tg.off{background:#5a4f45}.tg.off:after{left:4px}
+.badge{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:#18301f;color:#7fd796}.badge.y{background:#3a2d10;color:#f0c25a}.badge.r{background:#4a1416;color:#ffb3b3}
+.smp{font-size:12px;color:var(--mut);margin-top:8px}
+@media(max-width:1100px){.x2{grid-template-columns:1fr}.x3{grid-template-columns:1fr 1fr}.fl{grid-template-columns:repeat(5,1fr)}}
+@media print{body{background:#fff;color:#000}header,.atabs,.noprint{display:none!important}.card{border:1px solid #999;background:#fff;color:#000}.card h2{color:#000}.tb td,.tb th{color:#000;border-color:#bbb}}
+.lsb{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#f6f2ea;border-radius:999px;padding:7px 12px;font:800 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.lsb.ls-live{background:#1f7a3a;border-color:#1f7a3a}.lsb.ls-off{background:#b7791f;border-color:#b7791f}
+#roleBlock{position:fixed;inset:0;background:rgba(20,16,14,.92);color:#f6f2ea;display:none;place-items:center;z-index:99;text-align:center;padding:30px}#roleBlock.on{display:grid}#roleBlock button{margin-top:14px;font:800 16px Inter,sans-serif;padding:12px 18px;border-radius:12px;border:0;cursor:pointer}
+#lsTip{position:fixed;top:64px;right:18px;max-width:340px;background:#f6f2ea;color:#1f1b18;border-radius:12px;padding:12px 14px;font:600 14px/1.4 Inter,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none;z-index:98}
+</style></head><body>
+<div class="app">
+ <header>
+  <div><div class="t serif">Highland Creek Golf Club</div><div class="s">Admin board · management only</div></div>
+  <div class="sp"></div>
+  <div class="pill" id="pCourse"></div><div class="pill" id="pCart"></div><div class="pill" id="pRange"></div>
+  <button class="lsb ls-demo" id="lsBadge" onclick="lsInfo()">● Demo</button>
+  <div class="clock" id="clock"></div>
+ </header>
+ <div class="atabs" id="atabs"></div>
+ <div class="kpis" id="kpis"></div>
+ <main>
+  <section>
+   <div class="card"><h2>Course controls</h2>
+    <div class="ctl"><div class="lb">Course</div><div class="seg" id="cCourse"></div></div>
+    <div class="ctl"><div class="lb">Carts</div><div class="seg" id="cCart"></div></div>
+    <div class="ctl"><div class="lb">Range Range</div><div class="seg" id="cRange"></div></div>
+    <div class="ctl"><div class="lb">Lightning detection <span style="font-weight:500">(Perry Weather or Thor Guard)</span></div><div class="seg" id="cLt"></div></div>
+    <button class="ltb" id="ltBtn" onclick="toggleLt()"></button>
+    <div class="note">On Auto-detect, a connected detection system clears the course and sounds the horns on its own. The button is the manual backup. Either way the TVs, website, Rewards app and ranger phones all update.</div>
+   </div>
+   <div class="card"><h2>Activity</h2><div class="log" id="log"></div></div>
+  </section>
+  <section>
+   <div class="card"><h2><span class="live"></span> On the course <span class="r" id="paceAvg"></span></h2>
+    <div class="nine"><div class="lab">Front nine</div><div class="holes" id="f9"></div></div>
+    <div class="nine"><div class="lab">Back nine</div><div class="holes" id="b9"></div></div>
+    <div style="display:flex;gap:16px;font-size:13px;color:var(--mut)"><span>🟩 On pace</span><span>🟨 Up to 10 min behind</span><span>🟥 10+ min behind</span><span style="margin-left:auto">Pace from cart tags + phone scoring</span></div>
+   </div>
+   <div class="card"><h2>Needs attention</h2><div id="att"></div></div>
+  </section>
+  <section>
+   <div class="card"><h2><span class="live"></span> Taproom &amp; Grill live <span class="r" id="gWait"></span></h2><div class="q3" id="q3"></div><div id="ords"></div></div>
+   <div class="card"><h2>Weather <span class="r" id="wxSrc">National Weather Service</span></h2>
+    <div class="wx"><div class="temp" id="wT">--°</div><div class="wxd"><b id="wS">Loading…</b><br><span id="wW"></span></div></div>
+    <div id="wA" style="display:none;margin-top:8px;background:#4a1416;border-radius:10px;padding:8px 10px;font-size:14px"></div>
+    <div class="radar" id="radar"><div class="ph">Live radar loads here (needs internet).</div></div>
+   </div>
+   <div class="card"><h2>Open the other screens</h2><div class="links"><a href="Clubhouse_Screen.html" target="_blank">Clubhouse TV</a><a href="Snack_Bar_Portal.html" target="_blank">Snack Bar portal</a><a href="Snack_Bar_Portal.html?view=board" target="_blank">Pickup board</a><a href="Rewards_App.html" target="_blank">Rewards app</a><a href="Ranger_Starter.html" target="_blank">Ranger & Starter</a></div></div>
+  </section>
+ </main>
+ <div id="extra" class="hide"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== Shared live data: Rewards app <-> Snack Bar portal <-> Admin Board <-> Clubhouse screen =====
+   Demo: all four files share one browser storage, so open them in the same browser and they update each other.
+   In production this is Highland Creek by TAZ server; the screens subscribe to it the same way. */
+let LIVE_KEY='trad_live_v2'; // demo key
+/* A staff screen (snack bar, Admin Board) opened on its own with a staff sign-in runs on the live data.
+   Inside the Live Demo (an iframe), with ?demo, or on any other page it always stays a demo. */
+const LIVE_REAL=(()=>{try{return !!localStorage.getItem('taz_sb_sess')&&window.top===window&&!/[?&](demo|sim|relay)\b/.test(location.search)&&/Snack_Bar|Admin_Board/i.test(location.pathname)}catch(e){return false}})();
+if(LIVE_REAL)LIVE_KEY='trad_live_real';
+const REG=(()=>{try{return Math.min(3,Math.max(1,+localStorage.getItem('trad_reg')||1))}catch(e){return 1}})();
+function bizDay(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'})}catch(e){return new Date().toISOString().slice(0,10)}}
+const MENU=[
+ ['Specials','turn','⛳','Turn special',7.5,'Hot dog, chips & a fountain drink',['Ketchup','Mustard','Onions','Slaw']],
+ ['Specials','bkc','☕','Breakfast combo',7,'Bacon or sausage egg & cheese with coffee',['Bacon','Sausage','Biscuit','Bagel']],
+ ['Specials','bb','🍔','Burger basket',11,'Cheeseburger, fries & a fountain drink',['Medium','Well done','No cheese','Lettuce/tomato','Onions','Pickles']],
+ ['Breakfast','egg','🍳','Egg & cheese sandwich',3.25,'',['Bacon +$1','Sausage +$1','On a bagel','No cheese']],
+ ['Breakfast','bec','🥓','Bacon/sausage egg & cheese',5.5,'',['Bacon','Sausage','Biscuit','Bagel']],
+ ['Breakfast','plat','🍽️','Breakfast platter',7,'Two eggs, bacon or sausage, toast',['Scrambled','Fried','Bacon','Sausage']],
+ ['Grill','dog','🌭','Hot dog',4.5,'',['Ketchup','Mustard','Relish','Onions','Slaw','Chili +$0.50']],
+ ['Grill','chili','🌶️','Chili dog',5,'',['Cheese','Onions','Slaw']],
+ ['Grill','burger','🍔','Cheeseburger & fries',9,'',['Medium','Well done','No cheese','Lettuce/tomato','Onions','Pickles','Sub chips']],
+ ['Grill','tend','🍗','Chicken tenders & fries',9,'',['Honey mustard','BBQ','Ranch','Sub chips']],
+ ['Grill','blt','🥪','Bacon lovers BLT',7.5,'Served with chips',['White','Wheat','Toasted','No mayo']],
+ ['Grill','deli','🥪','Deli sandwich',7.5,'Ham or turkey · served with chips',['Ham','Turkey','White','Wheat','Cheese']],
+ ['Grill','gc','🧀','Grilled cheese',4,'Served with chips',['Add ham +$2.50','Add bacon +$2.50']],
+ ['Salad sandwiches','eggs','🥚','Egg salad sandwich',5,'House made · served with chips',['White','Wheat','Toasted']],
+ ['Salad sandwiches','chks','🐔','Chicken salad sandwich',7.5,'House made · served with chips',['White','Wheat','Toasted']],
+ ['Salad sandwiches','tuna','🐟','Tuna salad sandwich',6.5,'House made · served with chips',['White','Wheat','Toasted']],
+ ['Sides & snacks','sfries','🍟','Side of fries',2,'',['Extra crispy']],
+ ['Sides & snacks','fries','🍟','Fries basket',4,'',['Extra crispy']],
+ ['Sides & snacks','ccf','🧀','Chili cheese fries',6,'',[]],
+ ['Sides & snacks','slaw','🥗','Cole slaw',1.25,'',[]],
+ ['Sides & snacks','chips','🥨','Chips or crackers',1,'',[]],
+ ['Sides & snacks','candy','🍫','Candy',2,'',[]],
+ ['Sides & snacks','gran','🥣','Granola bar',1,'',[]],
+ ['Sides & snacks','muf','🧁','Cakes & muffins',3,'',[]],
+ ['Sides & snacks','cookie','🍪',"Grandma's cookies",2,'',[]],
+ ['Drinks','water','💧','Bottled water',2,'',[]],
+ ['Drinks','gator','🥤','Sports drink',3,'',[]],
+ ['Drinks','soda','🥤','Fountain drink',2.5,'',['Coke','Diet Coke','Sprite','Sweet tea','Unsweet tea']],
+ ['Drinks','coffee','☕','Coffee',2,'',['Cream','Sugar','Black']],
+ ['Drinks','beer','🍺','Domestic beer',4.5,'21+ · ID checked at pickup',['Can','Draft'],1],
+ ['Drinks','beer2','🍺','Craft beer',6.5,'21+ · ID checked at pickup',['Can','Draft'],1]
+].map(([cat,k,e,n,p,d,mods,alc])=>({cat,k,e,n,p,d,mods,alc:!!alc}));
+const MI=k=>MENU.find(m=>m.k===k);
+const TAX=.0725;
+const money=n=>'$'+(Math.round((+n||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad2=n=>String(n).padStart(2,'0');
+function hm(d){d=new Date(d);let h=d.getHours(),m=d.getMinutes();const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+pad2(m)+' '+ap}
+const agoMin=t=>Math.max(0,Math.round((NOW()-t)/60000));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let LIVE_MEM=null,LIVE_BC=null;
+/* Simulation clock: when the Live Demo runs a day, every screen reads the same virtual time */
+function NOW(){try{const s=LIVE_MEM;if(s&&s.sim&&s.sim.on)return s.sim.t}catch(e){}return Date.now()}
+function seedLive(){
+ const n=NOW(),m=60000;
+ const O=(no,src,name,items,paid,status,mins,pickup)=>({no,src,name,items:items.map(([k,q,mods])=>({k,n:MI(k).n,p:MI(k).p,q,mods:mods||[]})),paid,status,t:n-mins*m,pickup:pickup||'Bar',mem:src==='app'});
+ const o=[O(104,'counter','Cart 14',[['dog',2,['Mustard','Onions']],['soda',2,['Sweet tea']]],'Card','done',38),
+  O(105,'app','Linda M.',[['bkc',1,['Bacon']]],'App · card','done',31),
+  O(106,'counter','Walk-up',[['burger',1,['Medium']],['fries',1,[]]],'Cash','done',22),
+  O(107,'app','Ray T.',[['turn',2,['Mustard']],['beer',2,['Can']]],'App · card','ready',9,'At the turn'),
+  O(108,'counter','Cart 22',[['tend',1,['Ranch']],['water',2]],'House account','cooking',6),
+  O(109,'app','Carol S.',[['blt',1,['Wheat','Toasted']],['coffee',1,['Cream']]],'App · points + card','cooking',3),
+  O(110,'counter','9:40 group',[['bb',2,['Well done']]],'Pay at pickup','new',1,'At the turn')];
+ const tips={104:2,105:1.5,107:4,109:2};o.forEach(x=>{x.tip=tips[x.no]||0;x.total=Math.round((x.items.reduce((a,i)=>a+i.p*i.q,0)*(1+TAX)+x.tip)*100)/100});
+ const S0={v:1,nextNo:111,orders:o,out:[],status:{course:'open',cart:'fairways',range:'open',bays:6,lightning:false,ltAt:0},log:[{t:n-12*m,x:'Marshal sent to hole 5 (7:32 group, +20 min)'},{t:n-25*m,x:'Frost delay lifted · first tee 8:00'}],
+  me:{name:'Xander H.',phone:'(704) 555-0142',pts:2140,tier:'Green',card:'Visa ••4242'}};
+ seedExtras(S0);return S0}
+function liveGet(){try{const s=JSON.parse(localStorage.getItem(LIVE_KEY)||'null');if(s&&s.orders){if(!s.staff)seedExtras(s);LIVE_MEM=s;return s}}catch(e){}
+ if(!LIVE_MEM){LIVE_MEM=LIVE_REAL?realSkel():seedLive();try{localStorage.setItem(LIVE_KEY,JSON.stringify(LIVE_MEM))}catch(e){}}return LIVE_MEM}
+function liveSet(s){s.v=(s.v||0)+1;LIVE_MEM=s;try{localStorage.setItem(LIVE_KEY,JSON.stringify(s))}catch(e){}try{LIVE_BC&&LIVE_BC.postMessage(s.v)}catch(e){}}
+function onLive(fn){let last=liveGet().v;const chk=()=>{const s=liveGet();if(s.v!==last){last=s.v;const c=document.getElementById('clock');if(c)c.textContent=hm(NOW());fn(s)}};
+ window.addEventListener('storage',e=>{if(e.key===LIVE_KEY)chk()});try{LIVE_BC=new BroadcastChannel('trad_live');LIVE_BC.onmessage=chk}catch(e){}setInterval(chk,2000)}
+function realSkel(){const s=seedLive();s.orders=[];s.nextNo=101;s.out=[];s.staff=[];s.log=[{t:Date.now(),x:'Live system started'}];s.day=bizDay();s.live=1;return s}
+function liveReset(){if(LIVE_REAL||(typeof LS!=='undefined'&&LS.on))return liveGet();try{localStorage.removeItem(LIVE_KEY)}catch(e){}LIVE_MEM=null;const s=liveGet();liveSet(s);return s}
+function addOrder(o){const s=liveGet();if(LIVE_REAL){const base=(REG-1)*300+100;o.no=Math.max(base,...s.orders.filter(x=>(x.reg||1)===REG).map(x=>x.no))+1;o.reg=REG;s.nextNo=Math.max(s.nextNo||0,o.no+1)}else o.no=s.nextNo++;o.u=Date.now();o.t=NOW();o.status='new';o.tip=o.tip||0;o.total=Math.round((o.items.reduce((a,i)=>a+i.p*i.q,0)*(1+TAX)+o.tip)*100)/100;s.orders.push(o);
+ if(o.src==='app'&&o.mem){s.me.pts+=Math.round(o.items.filter(i=>!MI(i.k).alc).reduce((a,i)=>a+i.p*i.q,0))}
+ s.log.unshift({t:NOW(),x:`Order #${o.no} placed${o.src==='app'?' in the app':''} · ${o.name} · ${money(o.total)}`});s.log=s.log.slice(0,40);liveSet(s);return o}
+function setOrder(no,st){const s=liveGet();const o=s.orders.find(x=>x.no===no);if(!o)return;o.status=st;o.u=Date.now();if(st==='ready')o.readyAt=NOW();liveSet(s)}
+function setStatus(patch,logx){const s=liveGet();Object.assign(s.status,patch);if(logx)s.log.unshift({t:NOW(),x:logx});liveSet(s)}
+const isOut=(s,k)=>(s.out||[]).includes(k);
+function payOrder(no,paid,tip){const s=liveGet();const o=s.orders.find(x=>x.no===no);if(!o)return;o.tip=tip||0;o.paid=paid;o.u=Date.now();o.total=Math.round((o.items.reduce((a,i)=>a+i.p*i.q,0)*(1+TAX)+o.tip)*100)/100;s.log.unshift({t:NOW(),x:`Order #${no} paid · ${paid} · ${money(o.total)}`});liveSet(s)}
+const subOf=o=>o.items.reduce((a,i)=>a+i.p*i.q,0);
+/* ===== Course groups (same model on Admin Board, Clubhouse TV and Ranger app) ===== */
+const PAR18=[4,5,3,4,4,3,5,4,4,4,3,5,4,4,4,4,3,5]; // official scorecard
+const NAMES=['Whitley','Marsh','Thompson','Simmons','Lyons','Carter','Nguyen','Patel','Brooks','Reed','Foster','Hayes','Coleman','Price','Barnes','Ward','Gray','James','Bennett','Ross','Kelly','Long','Myers','Ford'];
+function rndS(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function teeLabel(t){const d=new Date(NOW());d.setHours(Math.floor(t/60),t%60,0,0);return hm(d)}
+function groupsNow(){const now=new Date(NOW()),mins=now.getHours()*60+now.getMinutes();const r=rndS(42);const G=[];
+ for(let t=420;t<=mins&&t<=1012;t+=8){if(r()<.25)continue;const el=mins-t;if(el<0||el>270)continue;const sl=r();const ph=14.2+(sl>.86?2.4:sl>.7?1.1:0);const hole=Math.min(18,Math.floor(el/ph)+1);const exp=Math.min(18,Math.floor(el/14.5)+1);
+  G.push({t,hole,behind:Math.max(0,Math.round((hole<exp?(exp-hole)*14.5:0)+(ph-14.5)*hole*.5)),cart:10+(t*7)%40,name:NAMES[(t/8)%NAMES.length|0]})}
+ if(!G.length)[[1,0],[3,0],[4,6],[5,16],[7,0],[9,0],[11,14],[12,0],[14,0],[16,3],[17,0]].forEach(([h,b],i)=>G.push({t:420+i*16,hole:h,behind:b,cart:12+i*3,name:NAMES[i]}));
+ return G}
+function addTask(task){const s=liveGet();s.tasks=s.tasks||[];task.id=NOW()+Math.random();task.at=NOW();task.st='open';s.tasks.unshift(task);s.log.unshift({t:NOW(),x:task.log||task.title});liveSet(s);return task}
+function doneTask(id,note){const s=liveGet();const k=(s.tasks||[]).find(x=>x.id===id);if(!k)return;k.st='done';k.doneAt=NOW();k.note=note;s.log.unshift({t:NOW(),x:`Ranger: ${k.title} · ${note||'done'}`});liveSet(s)}
+function logIt(x){const s=liveGet();s.log.unshift({t:NOW(),x});s.log=s.log.slice(0,60);liveSet(s)}
+
+/* ===== Add-on modules: staff, carts, lessons, waitlist, gift cards, pricing, leagues/outings, reviews (all sample data) ===== */
+function seedExtras(s){const n=Date.now(),h=3600000;
+ s.staff=[['s1','Maria G.','Pro shop','6:30 AM – 2:30 PM',3.4],['s2','Tom B.','Pro shop','10:00 AM – 6:30 PM',0],['s3','Denise W.','Grill','6:30 AM – 2:30 PM',3.3],['s4','Jamal K.','Grill','10:30 AM – 5:00 PM',0],['s5','Al R.','Starter','6:45 AM – 1:00 PM',3.1],['s6','Pat S.','Ranger','8:00 AM – 4:00 PM',1.9],['s7','Kyle M.','Cart barn','6:30 AM – 3:00 PM',3.4],['s8','Ruth A.','Grill','2:00 PM – 6:30 PM',0]]
+  .map(([id,nm,role,sched,ago])=>({id,n:nm,role,sched,in:ago?n-ago*h:null,out:null}));
+ s.cartSvc={7:'Brake squeal · reported Sat',29:'Won\'t hold charge'};
+ s.lessonSlots=[['l1','Today 2:00 PM','30-minute lesson',60],['l2','Today 3:30 PM','30-minute lesson',60],['l3','Tomorrow 10:00 AM','Range swing session',75],['l4','Thu 9:00 AM','Club fitting · driver',50],['l5','Sat 8:30 AM','Junior clinic (ages 8–14)',25]].map(([id,when,type,price])=>({id,when,type,price}));
+ s.lessons=[{slot:'l0',when:'Today 11:00 AM',type:'30-minute lesson',who:'Carol S.',price:60,paid:true},{slot:'l0b',when:'Tomorrow 9:00 AM',type:'Club fitting · irons',who:'Bob W.',price:50,paid:true}];
+ s.waitlist=[{id:'w1',name:'Ray T.',n:4,want:'Sat 7:30–9:30 AM',st:'waiting'},{id:'w2',name:'Gary H.',n:2,want:'Sat 8:00–10:00 AM',st:'waiting'},{id:'w3',name:'Sue K.',n:3,want:'Sun 9:00–11:00 AM',st:'waiting'}];
+ s.gift=[{t:n-26*h,who:'Linda M.',what:'$50 gift card',amt:50,to:'her son-in-law'},{t:n-20*h,who:'Dave L.',what:'5-round pack (Mon–Thu)',amt:265,to:'self'},{t:n-5*h,who:'Online guest',what:'$100 gift card',amt:100,to:'Dad'}];
+ s.pricing=[{id:'p1',n:'Slow weekday afternoons',d:'Mon–Thu, 1–3 PM, when the hour is under half full',adj:-15,on:true},{id:'p2',n:'Rain in the forecast',d:'Next-day times when rain chance is over 60%',adj:-20,on:false},{id:'p3',n:'Last-minute fill',d:'Unsold times inside 2 hours',adj:-10,on:true},{id:'p4',n:'Weekend prime time',d:'Sat–Sun 7–10 AM stays at full posted rate',adj:0,on:true}];
+ s.events=[{id:'e1',kind:'League',n:'Tuesday Seniors League',when:'Tuesdays 8:00 AM',cap:40,in:34,food:''},{id:'e2',kind:'League',n:'Thursday Night Range League',when:'Thursdays 6:00 PM',cap:30,in:22,food:''},{id:'e3',kind:'Outing',n:'Charity Classic (sample)',when:'Sat Dec 12 · 9:00 AM shotgun',cap:72,in:64,food:'Burger buffet for 72 · turn drinks',sent:false}];
+ s.reviews={sent:41,posted:9,list:[{who:'Ken K.',stars:5,txt:'Course in great shape with fast greens.',when:'Real Google review · 12/8/25',pub:true}],priv:[{who:'Sample golfer',stars:2,txt:'Waited 20 minutes for a burger at the turn.',t:n-30*h,done:false}]};
+ s.members={range:18};s.ltAuto=true;s.me.scores=[{d:'Nov 22',sc:88},{d:'Nov 15',sc:91}];s.me.pack=0;s.me.range=false}
+function ensureExtras(){const s=liveGet();if(!s.staff){seedExtras(s);liveSet(s)}return s}
+function hrsOf(p){return p.in?Math.max(0,((p.out||NOW())-p.in)/3600000):0}
+function clockT(id){const s=liveGet();const p=s.staff.find(x=>x.id===id);if(!p)return;if(!p.in||p.out){p.in=NOW();p.out=null;s.log.unshift({t:NOW(),x:`${p.n} clocked in · ${p.role}`})}else{p.out=NOW();s.log.unshift({t:NOW(),x:`${p.n} clocked out · ${hrsOf(p).toFixed(1)} hrs`})}liveSet(s)}
+function grillTips(s){return s.orders.filter(o=>!/pickup/i.test(o.paid)).reduce((a,o)=>a+(o.tip||0),0)}
+function tipSplit(s){const G=s.staff.filter(p=>p.role==='Grill'&&p.in);const tot=G.reduce((a,p)=>a+hrsOf(p),0)||1;const tips=grillTips(s);return G.map(p=>({p,h:hrsOf(p),amt:tips*hrsOf(p)/tot}))}
+function cartService(no,note){const s=liveGet();s.cartSvc=s.cartSvc||{};if(note)s.cartSvc[no]=note;else delete s.cartSvc[no];s.log.unshift({t:NOW(),x:note?`Cart ${no} pulled for service · ${note}`:`Cart ${no} back in the fleet`});liveSet(s)}
+function fleet(){const out={};groupsNow().forEach(g=>out[g.cart]=g);const svc=liveGet().cartSvc||{};
+ return Array.from({length:50},(_,i)=>{const no=i+1,g=out[no];let batt=100-((no*37)%48);if(g)batt=Math.max(9,batt-g.hole*3);return{no,g,batt,note:svc[no],st:svc[no]?'service':g?'out':batt<35?'charging':'barn'}})}
+function csvDown(name,rows){try{const b=new Blob([rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}catch(e){}}
+
+/* ===== Live sync across devices (Highland Creek by TAZ server) =====
+   Without a staff sign-in every screen stays a local demo (one browser).
+   Signed in, the screen shares one live state through Supabase: orders, sold-out items,
+   course status, the time clock and the log. Works offline: changes wait on the device
+   and go up when the connection is back. */
+const LS={on:false,base:0,dirty:new Set(),snap:{},busy:false,off:false,role:null,err:'',timer:null};
+const LS_META='trad_live_meta';
+function lsSaveMeta(){try{localStorage.setItem(LS_META,JSON.stringify({dirty:[...LS.dirty],snap:LS.snap,base:LS.base}))}catch(e){}}
+function lsLoadMeta(){try{const m=JSON.parse(localStorage.getItem(LS_META)||'null');if(m){LS.dirty=new Set(m.dirty||[]);LS.snap=m.snap||{};LS.base=m.base||0;return true}}catch(e){}return false}
+const LS_SKIP=new Set(['v','sim']);
+const ORANK={new:0,cooking:1,ready:2,done:3};
+function lsOK(){return LIVE_REAL&&typeof SB_ON!=='undefined'&&SB_ON&&typeof sbSess==='function'&&!!sbSess()}
+function lsKeys(s){const k={};Object.keys(s).forEach(x=>{if(!LS_SKIP.has(x))k[x]=JSON.stringify(s[x])});return k}
+const LS_SPECIAL=new Set(['orders','staff','log','out','status']);
+function lsMerge(r,l){
+ const m=JSON.parse(JSON.stringify(r));
+ Object.keys(l).forEach(k=>{if(!LS_SKIP.has(k)&&!LS_SPECIAL.has(k)&&LS.dirty.has(k))m[k]=JSON.parse(JSON.stringify(l[k]))});
+ /* orders: union; for the same order the latest change wins (so Undo and Void work) */
+ const R=r.orders||[],L=l.orders||[],key=o=>o.no+'|'+o.t,out=JSON.parse(JSON.stringify(R)),ob={};out.forEach(o=>ob[key(o)]=o);
+ L.forEach(o=>{const t=ob[key(o)];if(!t){if(!out.some(x=>x.no===o.no&&x.t!==o.t))out.push(JSON.parse(JSON.stringify(o)));else{const c=JSON.parse(JSON.stringify(o));c.no=Math.max(...out.map(x=>x.no))+1;out.push(c)}return}
+  if((o.u||0)>(t.u||0))Object.assign(t,JSON.parse(JSON.stringify(o)))});
+ m.orders=out.sort((a,b)=>a.t-b.t);m.nextNo=Math.max(r.nextNo||0,l.nextNo||0,...out.map(o=>o.no+1));
+ /* sold-out list: apply only what this device added or removed */
+ if(LS.dirty.has('out')){const sn=JSON.parse(LS.snap.out||'[]'),lo=l.out||[];const add=lo.filter(x=>!sn.includes(x)),rem=sn.filter(x=>!lo.includes(x));m.out=[...new Set((r.out||[]).filter(x=>!rem.includes(x)).concat(add))]}
+ /* course status: apply only the fields this device changed */
+ if(LS.dirty.has('status')){const sn=JSON.parse(LS.snap.status||'{}'),ls=l.status||{};m.status={...(r.status||{})};Object.keys(ls).forEach(k=>{if(JSON.stringify(ls[k])!==JSON.stringify(sn[k]))m.status[k]=ls[k]})}
+ /* staff time clock: the latest punch wins */
+ if(r.staff&&l.staff){const pt=p=>Math.max(p.in||0,p.out||0);const ids=new Set([...r.staff,...l.staff].map(p=>p.id));m.staff=[...ids].map(id=>{const p=r.staff.find(x=>x.id===id),q=l.staff.find(x=>x.id===id);return !p?q:!q?p:pt(q)>pt(p)?q:p})}
+ const seen=new Set(),lg=[];[...(l.log||[]),...(r.log||[])].sort((a,b)=>b.t-a.t).forEach(e=>{const k=e.t+e.x;if(!seen.has(k)){seen.add(k);lg.push(e)}});m.log=lg.slice(0,60);
+ return m}
+/* New business day: archive yesterday, start clean */
+async function lsRoll(m){const today=bizDay();if(m.day===today)return m;
+ if(m.day&&(m.orders||[]).length){await lsReq('orders_history',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({club:'highlandcreek',day:m.day,data:{orders:m.orders,staff:m.staff,log:m.log}})})}
+ m.orders=[];m.nextNo=101;m.out=[];m.log=[{t:Date.now(),x:'New day · '+today}];(m.staff||[]).forEach(p=>{p.in=null;p.out=null});m.day=today;return m}
+async function lsReq(path,opt){const at=await sbToken();if(!at)throw new Error(sbSess()?'net':'signin');opt=opt||{};
+ const r=await fetch(TAZ_CFG.sbUrl+'/rest/v1/'+path,{...opt,headers:{apikey:TAZ_CFG.sbKey,Authorization:'Bearer '+at,'Content-Type':'application/json',...(opt.headers||{})}});
+ const t=await r.text();if(!r.ok){const e=new Error(t||('HTTP '+r.status));e.status=r.status;throw e}return t?JSON.parse(t):null}
+function lsApply(data,v){delete data.sim;const cur=liveGet();data.v=(cur.v||0)+1;if(cur.sim)data.sim=cur.sim;LIVE_MEM=data;try{localStorage.setItem(LIVE_KEY,JSON.stringify(data))}catch(e){}LS.base=v;LS.snap=lsKeys(data);lsSaveMeta();try{LIVE_BC&&LIVE_BC.postMessage(data.v)}catch(e){}}
+function lsMark(s){if(!LS.on)return;const k=lsKeys(s);Object.keys(k).forEach(x=>{if(k[x]!==LS.snap[x])LS.dirty.add(x)});lsSaveMeta();clearTimeout(LS.timer);LS.timer=setTimeout(lsPush,250);lsBadge()}
+async function lsPush(){if(!LS.on||LS.busy||!LS.dirty.size)return;LS.busy=true;
+ try{for(let i=0;i<4;i++){
+  const rows=await lsReq('live_state?id=eq.highlandcreek&select=v,data');const loc=liveGet();
+  if(!rows.length){await lsReq('live_state',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({id:'highlandcreek',v:1,data:loc})});LS.dirty.clear();lsApply(loc,1);break}
+  const r=rows[0];const m=await lsRoll(lsMerge(r.data||{},loc));
+  const up=await lsReq('live_state?id=eq.highlandcreek&v=eq.'+r.v,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({v:r.v+1,data:m})});
+  if(up&&up.length){LS.dirty.clear();lsApply(m,r.v+1);break}}
+  lsSaveMeta();
+  LS.off=false;LS.err=''}
+ catch(e){if(e.message==='signin'){LS.on=false;LS.err='Signed out'}else{LS.off=true;LS.err=e.status?('Server said '+e.status):'No connection'}}
+ LS.busy=false;lsBadge();if(LS.dirty.size&&LS.on)setTimeout(lsPush,LS.off?5000:400)}
+async function lsPull(){if(!LS.on||LS.busy)return;
+ try{const rows=await lsReq('live_state?id=eq.highlandcreek&select=v');LS.off=false;
+  if(!rows.length){const c=realSkel();delete c.sim;
+   await lsReq('live_state',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({id:'highlandcreek',v:1,data:c})});lsApply(c,1);LS.dirty.clear();return}
+  if(rows[0].v!==LS.base){const d=await lsReq('live_state?id=eq.highlandcreek&select=v,data');const r=d[0];
+   const m=LS.dirty.size?lsMerge(r.data,liveGet()):r.data;lsApply(m,r.v);if(m.day!==bizDay())LS.dirty.add('day');if(LS.dirty.size)lsPush()}
+  else if(LS.dirty.size)lsPush()}
+ catch(e){if(e.message==='signin'){LS.on=false;LS.err='Signed out'}else LS.off=true}
+ lsBadge()}
+async function lsStart(){LS.tried=true;if(!lsOK()){lsBadge();return false}
+ try{const me=await lsReq('staff?select=role,name');if(!me.length){LS.err='This login is not on the staff list yet';lsBadge();return false}LS.role=me[0].role||'admin';try{localStorage.setItem('trad_role',LS.role)}catch(e){}}
+ catch(e){const cached=(()=>{try{return localStorage.getItem('trad_role')}catch(x){return null}})();
+  if(e.message!=='signin'&&cached){LS.role=cached;LS.off=true}else{LS.err=e.message==='signin'?'Please sign in again':'Could not reach the server';lsBadge();return false}}
+ LIVE_MEM=null;LS.on=true;if(!lsLoadMeta()){LS.snap=lsKeys(liveGet())}await lsPull();
+ if(!LS.iv){LS.iv=setInterval(()=>{if(!document.hidden)lsPull()},5000);window.addEventListener('online',()=>{lsPull();lsPush()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)lsPull()})}
+ lsBadge();return true}
+function lsBadge(){const e=document.getElementById('lsBadge');
+ const st=!LS.on?(LIVE_REAL?['ls-off','Not signed in']:['ls-demo','Demo · connect']):LS.off?['ls-off',LS.dirty.size?'Offline · saved':'Reconnecting']:['ls-live','Live'];
+ if(e){e.className='lsb '+st[0];e.textContent='● '+st[1];e.title=LS.err||''}
+ if(!LIVE_REAL)return;let b=document.getElementById('lsBar');
+ if(!b){b=document.createElement('div');b.id='lsBar';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:999;background:#b42318;color:#fff;font:800 20px/1.3 Inter,system-ui,sans-serif;text-align:center;padding:14px;display:none';b.onclick=()=>{if(typeof lsClick==='function')lsClick()};document.body&&document.body.appendChild(b)}
+ const bad=!LS.on||LS.off;b.style.display=bad&&LS.tried?'block':'none';
+ b.textContent=!LS.on?'NOT SIGNED IN · tap here to sign in. Orders are kept on this device.':'NOT CONNECTED · orders are saved on this device and upload when the connection is back.'}
+/* every save goes up when signed in */
+const _liveSet=liveSet;liveSet=function(s){_liveSet(s);try{lsMark(s)}catch(e){}};
+
+/* ===== Public calls golfers' phones and the pickup TV can make (no staff login) ===== */
+async function rpc(fn,args){const r=await fetch(TAZ_CFG.sbUrl+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:TAZ_CFG.sbKey,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||('HTTP '+r.status));return j}
+function menuItem(k){return MENU.find(x=>x.k===k)}
+function priceItem(k,mods){const m=menuItem(k);if(!m)return null;return m.p+(mods||[]).filter(x=>/\+\$/.test(x)&&(m.mods||[]).includes(x)).reduce((a,x)=>a+parseFloat(x.split('$')[1]),0)}
+
+const GEO="w:2278,1414 -2,2 0,3 0,4 3,18 0,16 -1,5 -8,11 -20,12 -6,6 -9,16 -2,4 -18,16 -7,8 -2,4 5,4 5,2 12,-3 15,-5 16,-8 5,-1 13,1 14,5 9,1 17,-5 19,3 17,-9 2,-3 0,-3 0,-3 -2,-3 -2,-2 -18,-5 -16,-6 -10,-6 -5,-10 -14,-61 -4,-7 -6,-1;\nw:893,560 9,2 19,7 8,0 19,-6 5,-3 12,-11 2,-3 1,-5 4,-5 1,-3 1,-6 -1,-8 0,-6 -4,-4 -5,0 -5,1 -11,6 -10,7 -7,5 -23,6 -11,7 -6,7 -3,4 0,3 2,2 3,3;\nw:1199,1532 33,-9 9,-5 -35,-26 -28,-5 0,3 -1,36 8,6 14,0;\nw:1328,1626 7,1 3,1 3,-1 1,-1 1,-3 0,-38 -1,-2 -3,-2 -4,0 -5,0 -8,2 -10,6 -2,2 -1,2 0,5 1,9 2,6 4,6 4,4 2,2 6,1;\nw:1970,1637 4,0 5,-2 5,-3 18,-16 -1,-2 -8,-5 -17,-11 -5,2 -3,14 0,4 -1,3 3,16;\nw:1413,658 -3,-6 -8,-4 -11,-4 -10,2 -10,4 -18,16 -4,4 -4,7 0,4 0,2 16,10 8,9 4,6 5,16 1,24 2,2 7,0 8,-4 16,-10 6,-7 8,-14 3,-5 3,-8 9,-14 1,-6 -9,-7 -20,-17;\nw:2215,395 16,-39 -4,-18 -11,-49 0,-6 0,-2 -18,-2 -4,-15 -20,-12 -7,-14 -13,-5 -29,1 -12,-11 -8,-14 -19,-17 -20,3 -5,6 8,23 -3,7 -37,7 -32,23 -29,6 -88,43 -28,-4 -19,7 -10,15 -13,22 -6,12 -22,21 -35,-2 1,9 19,-1 -2,2 -55,21 -5,26 62,11 22,-25 19,-13 11,-13 10,-6 2,-1 23,-19 37,-14 20,-13 28,-6 42,-5 42,3 23,11 73,22 30,4 6,8 3,10 3,3 -2,4 4,2 4,0 1,-3 2,0 3,2 42,-5;\nw:1358,1638 22,0 3,-1 2,-1 1,-3 -1,-35 -1,-6 -2,-2 -1,-2 -8,0 -11,0 -5,1 -2,1 0,2 -2,26 0,14 0,3 2,1 3,2;\nw:2347,1312 -5,-1 -5,2 -4,4 -4,13 0,4 1,2 7,4 4,0 8,1 2,-1 2,-7 -1,-13 -5,-8;\nw:1378,1694 4,2 4,1 3,0 3,-1 2,-3 2,-2 1,-4 -1,-5 -2,-12 -2,-13 -2,-6 -2,-3 -3,-2 -5,0 -17,0 -4,1 -1,1 1,4 4,10 2,6 1,7 1,7 2,4 4,5 5,3;\nw:1789,25 -7,-16 -5,-1 -2,-4 5,-3 0,-6 1,-8 3,-8 6,-7 9,-5 12,-4 14,-1 9,0 4,-2 8,1 1,3 9,3 12,5 6,4 2,7 0,7 -5,4 -6,2 -7,1 -8,-2 -11,-2 -9,-1 -7,2 -8,3 -2,4 0,6 -1,7 -3,4 -3,4 -5,1 -12,2;\nw:584,739 -3,-4 -3,-4 -7,-4 -12,-1 -9,2 -7,6 -12,12 -6,3 -15,2 2,8 -2,0 -11,0 -5,1 -4,2 -35,35 -1,8 0,3 2,5 2,3 10,1 6,-3 6,-3 -3,5 4,3 5,-6 1,-7 0,-7 0,-9 0,-4 6,-4 23,-10 16,-5 24,-3 22,0 7,1 4,-2 0,-2 0,-3 -3,-4 -1,-7 0,-3 -1,-5;\nw:1711,453 -20,0 -6,3 -4,3 -6,2 -5,5 -6,4 -4,3 -4,3 -13,2 -7,5 -2,4 7,4 3,6 6,3 7,7 6,3 9,10 3,5 9,9 13,6 10,4 9,0 22,-3 4,-1 3,-5 1,-11 -3,-11 -3,-7 1,-6 3,-6 9,-7 9,-9 3,-9 -4,-5 -4,-1 -46,-10;\nf:1031,117 -2,9 3,5 56,32 24,14 13,2 10,3 10,7 3,9 18,19 15,20 7,5 13,-5 -3,-7 -13,-15 -10,-15 -18,-21 -1,-1 -4,-1 -3,-5 -7,-3 0,-2 -1,-2 -30,-20 -40,-27 -17,-9 -13,2 -10,6;\nf:631,127 1,6 7,7 15,1 123,-9 5,-6 0,-6 -8,-7 -20,-2 -103,8 -14,4 -6,4;\nf:107,312 141,-105 23,-7 17,-6 24,-3 19,-7 3,-26 16,12 -1,17 -18,16 -29,15 -43,25 -99,65 -27,16 -3,5 -9,62 -7,13 -11,1 -11,-3 0,-17 5,-44 2,-18 8,-11;\nf:419,932 22,-34 6,-22 0,-20 8,-20 3,-14 19,0 7,6 -3,45 -14,38 -22,36 -15,2 -9,-3 -2,-14;\nf:635,914 7,7 0,8 -8,14 0,14 -2,14 -15,21 -19,22 -18,6 -14,16 -25,25 -8,9 -9,-4 -17,10 -10,13 -12,-9 6,-10 47,-44 2,-6 39,-53 28,-48 9,-6 9,0 10,1;\nf:997,549 -6,-5 -8,0 -8,4 -5,6 -8,11 -15,7 -17,6 -38,9 -18,6 -8,7 -8,17 -10,13 -37,38 -67,61 -2,8 5,10 16,13 15,5 7,-5 11,-15 7,-18 24,-29 41,-41 22,-23 99,-58 11,-11 1,-4 -1,-7 -3,-5;\nf:1238,383 14,-4 27,-3 17,-6 30,-5 50,-3 40,5 8,7 -1,9 -10,10 -45,1 -40,3 -41,2 -20,12 -8,7 -10,3 -9,-2 -9,-7 -6,-12 4,-11 9,-6;\nf:2016,206 29,0 9,5 2,7 -3,6 -25,5 -49,16 -101,44 -32,6 -26,6 -7,15 -20,-5 8,-26 27,-19 50,-19 63,-21 54,-17 21,-3;\nf:2852,599 -34,-46 -17,-7 -72,-9 -11,9 23,5 41,12 24,15 24,26 10,1 8,-2 4,-4;\nf:2810,916 1,-20 -9,-23 1,-29 9,-28 19,-13 21,-14 12,5 15,6 -26,11 -12,21 -9,27 -3,41 -11,19 -8,-3;\nf:2861,1286 7,-12 -9,-47 -23,-68 -7,0 -10,8 1,31 15,25 3,34 6,14 -4,5 2,9 19,1;\nf:2632,1572 8,-4 59,-11 39,-9 26,0 9,4 -2,5 -14,5 -32,13 -76,11 -14,1 -3,-5 0,-10;\nf:2156,1295 58,86 10,8 7,2 8,-3 5,-6 -3,-13 -30,-38 -28,-42 -7,-1 -12,-2 -8,9;\nf:1774,626 -2,8 0,36 12,29 25,33 4,7 0,12 19,45 14,12 9,-7 1,-22 -9,-30 -11,-38 -19,-44 -13,-40 -15,-6 -12,1 -3,4;\ng:1212,246 13,7 2,6 -7,4 -9,-1 -8,-5 -4,-7 1,-4 6,-2 6,2;\ng:861,105 8,2 8,7 4,8 0,4 -3,3 -5,0 -5,-2 -6,-6 -9,-5 -4,-3 -1,-4 3,-3 6,-2 4,1;\ng:355,149 2,-5 5,-7 5,-3 6,0 6,3 1,9 -2,8 -8,3 -10,0 -4,-4 -1,-4;\ng:144,507 16,2 5,3 3,4 0,4 -5,7 -11,1 -13,-2 -5,-5 -2,-7 6,-5 6,-2;\ng:460,752 -5,11 2,6 6,3 8,-1 7,-6 4,-10 -2,-7 -5,-4 -6,-1 -6,3 -3,6;\ng:474,1096 -10,8 -3,5 4,8 10,0 5,-5 4,-8 0,-4 -2,-3 -3,-2 -5,1;\ng:538,778 -11,7 -3,7 3,5 5,2 10,-2 8,-9 6,-7 1,-3 -4,-2 -8,0 -7,2;\ng:726,771 11,-6 7,-1 6,1 3,5 -1,6 -9,6 -9,2 -8,-1 -3,-4 0,-4 3,-4;\ng:1177,394 -5,5 1,6 4,3 9,0 9,-4 5,-4 2,-4 -4,-4 -8,-3 -8,1 -5,4;\ng:1798,330 -6,10 -4,9 4,7 7,1 6,-4 8,-17 -2,-5 -3,-3 -5,0 -5,2;\ng:2333,417 -6,6 1,6 8,2 13,-2 8,-3 1,-5 -4,-6 -8,-3 -8,1 -5,4;\ng:2654,526 -6,7 0,6 7,2 11,-3 9,-8 2,-7 -6,-4 -10,3 -7,4;\ng:2945,757 -7,5 0,6 5,2 8,-2 14,-11 0,-6 -3,-5 -6,0 -4,2 -2,5 -5,4;\ng:2794,1108 5,-5 9,0 6,6 3,9 -3,8 -6,3 -10,-5 -6,-8 2,-8;\ng:2799,1491 16,-17 8,-5 6,0 3,3 0,4 -12,12 -10,9 -7,3 -4,-3 -1,-3 1,-3;\ng:2300,1540 -7,6 0,6 5,3 9,2 5,-5 6,-5 5,-4 0,-6 -6,-2 -8,0 -9,5;\ng:1935,1020 0,4 2,4 15,9 7,-1 6,-4 0,-6 -10,-8 -10,-2 -7,2 -3,2;\ng:1855,809 4,8 7,6 12,4 7,-3 4,-5 -3,-6 -7,-5 -10,-2 -11,0 -3,3;\nH9:900,57 250,128 61,68;\nH8:520,115 130,17 218,-15;\nH7:80,485 36,-166 252,-172;\nH6:340,617 -187,-99;\nH5:343,1054 14,-22 106,-157 5,-119;\nH4:659,804 -72,192 -114,112;\nH3:627,642 -87,147;\nH2:1127,482 -240,135 -148,157;\nH1:1550,365 -364,34;\nH18:2209,269 -187,-50 -205,75 -17,51;\nH17:2469,473 -125,-49;\nH16:2944,700 -151,-142 -126,-28;\nH15:2818,1028 11,-211 124,-58;\nH14:2841,1407 9,-179 -44,-113;\nH13:2506,1593 226,-28 84,-81;\nH12:2089,1153 180,295 37,97;\nH11:1851,896 99,131;\nH10:1750,561 7,19 35,96 78,140";
+const PAR=[4,5,3,4,4,3,5,4,4,4,3,5,4,4,4,4,3,5], SI=[7,17,15,1,11,9,13,5,3,14,8,6,4,16,2,10,12,18], KPH=[4,7,10,14]; // Highland Creek official scorecard (men's handicap row)
+const TEES=[ // scorecard
+ {n:"Gold",c:"#a8742c",hc:"0-7",rs:"74.0 / 137",y:[403, 530, 193, 418, 394, 228, 558, 389, 392, 399, 208, 506, 387, 387, 409, 386, 191, 479]},
+ {n:"Blue",c:"#1f4f8a",hc:"8-16",rs:"71.5 / 136",y:[365, 506, 164, 391, 367, 211, 529, 368, 364, 368, 186, 498, 352, 359, 390, 363, 167, 451]},
+ {n:"White",c:"#8a8a8a",hc:"17+",rs:"68.6 / 130 (M) · 74.9 / 140 (W)",y:[333, 478, 127, 362, 338, 175, 508, 342, 320, 330, 165, 442, 327, 330, 362, 327, 138, 408]},
+ {n:"Red",c:"#7a2a1f",hc:"",rs:"64.9 / 123 (M) · 69.8 / 134 (W)",y:[302, 417, 90, 344, 308, 133, 465, 283, 277, 252, 113, 389, 279, 289, 299, 273, 107, 390]}];
+// ---- course geometry (OpenStreetMap) + tracer helpers ----
+const KX=0.815,GH=1650,GW=2500,YPU=1.214,G={w:[],f:[],g:[],o:[],h:[],H:[],c:[]};
+GEO.split(';').forEach(s=>{s=s.trim();if(!s)return;const i=s.indexOf(':'),k=s[0],ref=s.slice(1,i),b=s.slice(i+1).trim();if(k==='B'||k==='T')return;
+ let x=0,y=0;const pts=b.split(' ').map(d=>{const[a,c]=d.split(',').map(Number);x+=a;y+=c;return[x*KX,GH-y]});if(k==='H')G.H[+ref-1]=pts;else if(G[k])G[k].push(pts)});
+const ll2xy=(la,lo)=>[(lo+80.78)*1e5*KX,GH-(la-35.3778)*1e5];
+const ydsU=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*YPU;
+const onCourse=p=>p[0]>-60&&p[0]<GW+40&&p[1]>-60&&p[1]<GH+40;
+function segD(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function lineD(p,pts){let m=1e9;for(let i=1;i<pts.length;i++)m=Math.min(m,segD(p,pts[i-1],pts[i]));return m}
+function holeAt(p,cur){let best=0,bd=1e9;G.H.forEach((h,i)=>{let d=lineD(p,h);if(cur!=null&&(i===cur||i===(cur+1)%18))d-=25;if(d<bd){bd=d;best=i}});return best}
+const pinOf=h=>G.H[h][G.H[h].length-1],teeOf=h=>G.H[h][0];
+function greenPoly(h){const c=pinOf(h);let b=null,bd=1e9;G.g.forEach(g=>{const m=g.reduce((a,q)=>[a[0]+q[0]/g.length,a[1]+q[1]/g.length],[0,0]);const d=Math.hypot(m[0]-c[0],m[1]-c[1]);if(d<bd){bd=d;b=g}});return bd<60?b:null}
+function toGreen(h,p){const c=pinOf(h),mid=Math.round(ydsU(p,c)),g=greenPoly(h);if(!g)return{f:Math.max(0,mid-12),m:mid,b:mid+12};
+ const L=Math.hypot(c[0]-p[0],c[1]-p[1])||1,u=[(c[0]-p[0])/L,(c[1]-p[1])/L];const pr=g.map(q=>((q[0]-p[0])*u[0]+(q[1]-p[1])*u[1])*YPU);return{f:Math.max(0,Math.round(Math.min(...pr))),m:mid,b:Math.max(0,Math.round(Math.max(...pr)))}}
+const pth=p=>'M'+p.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join('L');
+function holeBox(h,pad){const xs=[],ys=[];G.H[h].forEach(q=>{xs.push(q[0]);ys.push(q[1])});const g=greenPoly(h);if(g)g.forEach(q=>{xs.push(q[0]);ys.push(q[1])});pad=pad||45;
+ let x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;const w=x1-x0,hh=y1-y0,s=Math.max(w,hh*0.62);return[x0-(s-w)/2,y0-(s/0.62-hh)/2,s,s/0.62]}
+const HCOL=h=>`hsl(${(h*47)%360} 70% 58%)`;
+// map: opts {box:[x,y,w,h], hole, trail:[{x,y,h,k}], dots:[{x,y,c,l}], me:[x,y], labels:true}
+function courseSVG(o){o=o||{};const b=o.box||[-20,-20,GW+40,GH+40],k=b[2]/GW;let s=`<svg viewBox="${b.map(v=>v.toFixed(0)).join(' ')}" style="width:100%;height:100%;display:block;background:#2c5a2f" preserveAspectRatio="xMidYMid meet">`;
+ s+=G.o.map(p=>`<path d="${pth(p)}Z" fill="#3a6e3a"/>`).join('')+G.f.map(p=>`<path d="${pth(p)}Z" fill="#5c9a4e"/>`).join('')+G.w.map(p=>`<path d="${pth(p)}Z" fill="#3b7fb8"/>`).join('')+G.g.map(p=>`<path d="${pth(p)}Z" fill="#8fd17a" stroke="#d9f5c9" stroke-width="${1.5*k+.6}"/>`).join('');
+ G.H.forEach((h,i)=>{const on=o.hole==null||o.hole===i;s+=`<path d="${pth(h)}" fill="none" stroke="#fff" stroke-opacity="${on?.55:.18}" stroke-width="${2*k+.8}" stroke-dasharray="${8*k+2} ${8*k+2}"/>`;
+  if(o.labels!==false){const t=h[0];s+=`<circle cx="${t[0]}" cy="${t[1]}" r="${11*Math.max(k,.35)}" fill="#14110f" opacity="${on?.85:.5}"/><text x="${t[0]}" y="${t[1]}" fill="#fff" font-size="${12*Math.max(k,.35)}" font-weight="800" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif">${i+1}</text>`}
+  const p=h[h.length-1];if(on)s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${p[0]}" y2="${p[1]-26*Math.max(k,.3)}" stroke="#fff" stroke-width="${2*Math.max(k,.3)}"/><path d="M${p[0]} ${p[1]-26*Math.max(k,.3)}l${13*Math.max(k,.3)} ${5*Math.max(k,.3)}l-${13*Math.max(k,.3)} ${5*Math.max(k,.3)}z" fill="#e5484d"/>`});
+ const tr=o.trail||[];if(tr.length>1)s+=`<path d="${pth(tr.map(t=>[t.x,t.y]))}" fill="none" stroke="#ffd166" stroke-width="${3*Math.max(k,.3)}" stroke-linejoin="round" opacity=".9"/>`;
+ tr.forEach((t,i)=>{const big=t.k!=='move',r=(big?7:3.5)*Math.max(k,.3);s+=`<circle cx="${t.x}" cy="${t.y}" r="${r}" fill="${big?HCOL(t.h):'#ffd166'}" stroke="#14110f" stroke-width="${1.2*Math.max(k,.3)}"/>`});
+ (o.dots||[]).forEach(d=>{const r=10*Math.max(k,.35);s+=`<circle cx="${d.x}" cy="${d.y}" r="${r}" fill="${d.c}" stroke="#fff" stroke-width="${2*Math.max(k,.35)}"/>${d.l?`<text x="${d.x}" y="${d.y-r-4*Math.max(k,.35)}" fill="#fff" font-size="${13*Math.max(k,.35)}" font-weight="800" text-anchor="middle" font-family="Inter,sans-serif" paint-order="stroke" stroke="#14110f" stroke-width="${3*Math.max(k,.35)}">${esc(d.l)}</text>`:''}`});
+ if(o.me){const r=9*Math.max(k,.3);s+=`<circle cx="${o.me[0]}" cy="${o.me[1]}" r="${r*2.4}" fill="#2563eb" opacity=".25"/><circle cx="${o.me[0]}" cy="${o.me[1]}" r="${r}" fill="#2563eb" stroke="#fff" stroke-width="${2.5*Math.max(k,.3)}"/>`}
+ return s+'</svg>'}
+// ---- backend: private Supabase when configured, public relay for demos ----
+const TAZ_CFG={sbUrl:'https://luxnuxwievwnjlmdresn.supabase.co',sbKey:'sb_publishable_pr2V0ua7tA1myeQiF39cnA_o9cmWkSo',appUrl:'https://highlandcreek.usetaz.com/c/highland-creek/c/highland-creek/'}; // filled in at setup
+const SB_ON=!!(TAZ_CFG.sbUrl&&TAZ_CFG.sbKey)&&!/[?&]relay/.test(location.search);
+const TR_RELAY='https://ntfy.sh/',TR_TOPIC='highlandcreek-taz-tracer-v1-k8w2p'+(/[?&]test/.test(location.search)?'-test':'');
+const KMAP={open:'open',move:'move',mark:'mark',chk:'chk',round:'round'};
+function toRow(o){return{device:String(o.id).replace(/[^a-z0-9]/g,'').slice(0,16),golfer:String(o.n||'').replace(/[^A-Za-z0-9 .'-]/g,'').slice(0,20)||null,cart:String(o.c||'').replace(/[^A-Za-z0-9]/g,'').slice(0,4)||null,hole:o.h==null?null:o.h,x:o.x==null?null:Math.round(o.x),y:o.y==null?null:Math.round(o.y),kind:KMAP[o.k]||'mark',acc:o.a==null?null:Math.min(500,Math.round(o.a)),rf:o.rf==null?null:Math.round(o.rf),t:new Date(o.t).toISOString()}}
+const clean=(v,n)=>String(v||'').replace(/[^A-Za-z0-9 .'-]/g,'').slice(0,n);
+function fromRow(r){return{id:clean(r.device,16),n:clean(r.golfer,20),c:clean(r.cart,4),h:r.hole,x:r.x,y:r.y,k:r.kind,a:r.acc,rf:r.rf,t:Date.parse(r.t),sid:r.id}}
+async function trPub(o){try{
+ if(SB_ON){const r=await fetch(TAZ_CFG.sbUrl+'/rest/v1/pings',{method:'POST',headers:{apikey:TAZ_CFG.sbKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(toRow(o))});
+  if(r.ok)return true;if(r.status===400||r.status===401||r.status===403)return 'reject';return false} // rejected rows are kept on the phone and flagged, never silently dropped
+ const r=await fetch(TR_RELAY+TR_TOPIC,{method:'POST',body:JSON.stringify(o)});return r.ok}catch(e){return false}}
+function trSub(fn){if(SB_ON||!('EventSource' in window))return null;let es;const go=()=>{try{es=new EventSource(TR_RELAY+TR_TOPIC+'/sse?since=12h');es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event&&m.event!=='message')return;fn(JSON.parse(m.message||'{}'))}catch(x){}};es.onerror=()=>{if(es.readyState===2)setTimeout(go,5000)}}catch(e){}};go();return()=>es&&es.close()}
+// staff sign-in (Supabase Auth, email + password) and reads
+const SBA={k:'taz_sb_sess'};
+function sbSess(){try{return JSON.parse(localStorage.getItem(SBA.k))}catch(e){return null}}
+async function sbAuth(body,grant){const r=await fetch(TAZ_CFG.sbUrl+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:TAZ_CFG.sbKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error_description||j.msg||'Sign-in failed');e.auth=true;throw e}const s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,email:(j.user||{}).email};localStorage.setItem(SBA.k,JSON.stringify(s));return s}
+const sbLogin=(email,password)=>sbAuth({email,password},'password');
+function sbLogout(){localStorage.removeItem(SBA.k)}
+async function sbToken(){let s=sbSess();if(!s)return null;if(Date.now()>s.exp){try{s=await sbAuth({refresh_token:s.rt},'refresh_token')}catch(e){if(e.auth){sbLogout();return null}return s.at}}return s.at}
+async function sbPings(sinceISO,untilISO,afterId){const at=await sbToken();if(!at)throw new Error('signin');let out=[],from=0;
+ for(;;){const q=`${TAZ_CFG.sbUrl}/rest/v1/pings?select=*&club=eq.highlandcreek&t=gt.${encodeURIComponent(sinceISO)}${untilISO?'&t=lt.'+encodeURIComponent(untilISO):''}${afterId?'&id=gt.'+afterId:''}&order=t.asc`;
+  const r=await fetch(q,{headers:{apikey:TAZ_CFG.sbKey,Authorization:'Bearer '+at,Range:`${from}-${from+999}`}});if(r.status===401){sbLogout();throw new Error('signin')}if(!r.ok)throw new Error('read '+r.status);
+  const rows=await r.json();out=out.concat(rows.map(fromRow));if(rows.length<1000)break;from+=1000}return out}
+
+// invite / password-reset links from Supabase land here as #access_token=...&type=invite|recovery
+function sbLinkSession(){try{const h=new URLSearchParams(location.hash.slice(1));if(!h.get('access_token'))return null;const t=h.get('type');
+ const s={at:h.get('access_token'),rt:h.get('refresh_token'),exp:Date.now()+(+h.get('expires_in')||3600)*1000-60000};localStorage.setItem(SBA.k,JSON.stringify(s));
+ history.replaceState(null,'',location.pathname+location.search);return t||'login'}catch(e){return null}}
+async function sbSetPassword(pw){const at=await sbToken();const r=await fetch(TAZ_CFG.sbUrl+'/auth/v1/user',{method:'PUT',headers:{apikey:TAZ_CFG.sbKey,Authorization:'Bearer '+at,'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||'Could not save password');return true}
+async function sbForgot(email){const r=await fetch(TAZ_CFG.sbUrl+'/auth/v1/recover',{method:'POST',headers:{apikey:TAZ_CFG.sbKey,'Content-Type':'application/json'},body:JSON.stringify({email,redirect_to:location.origin+location.pathname})});return r.ok}
+const PACE_MIN=[0,0,0,11,14,17];
+function roundStats(tr){const H={};tr.forEach(t=>{const o=H[t.h]=H[t.h]||{h:t.h,first:t.t,last:t.t,shots:0,pts:0,dist:0,prev:null};o.last=t.t;o.pts++;if(t.k!=='move')o.shots++;if(o.prev)o.dist+=ydsU([o.prev.x,o.prev.y],[t.x,t.y]);o.prev=t});
+ return Object.values(H).sort((a,b)=>a.first-b.first).map(o=>({h:o.h,first:o.first,last:o.last,min:Math.round((o.last-o.first)/60000),shots:o.shots,pts:o.pts,dist:Math.round(o.dist),par:PAR[o.h],exp:PACE_MIN[PAR[o.h]]}))}
+
+const LAT=35.3856,LON=-80.7643;
+const $=s=>document.querySelector(s);
+let S=liveGet();const SENT=new Set();
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+function rnd(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let GROUPS=[];
+function course(){GROUPS=groupsNow();
+ if(S.status.lightning)GROUPS=GROUPS.map(g=>({...g,behind:0}));
+ const lab=g=>{const d=new Date(NOW());d.setHours(Math.floor(g.t/60),g.t%60);return hm(d).replace(' AM','a').replace(' PM','p')};
+ const hb={};GROUPS.forEach(g=>(hb[g.hole]=hb[g.hole]||[]).push(g));
+ const cell=h=>`<div class="hole"><div class="hn">${h}</div><div class="hp">Par ${PAR[h-1]}</div>${(hb[h]||[]).slice(0,3).map(g=>`<div class="grp ${g.behind>=10?'b':g.behind>0?'w':''}">${lab(g)}${g.behind?'<br>+'+g.behind+'m':''}</div>`).join('')}</div>`;
+ $('#f9').innerHTML=[1,2,3,4,5,6,7,8,9].map(cell).join('');$('#b9').innerHTML=[10,11,12,13,14,15,16,17,18].map(cell).join('');
+ const avg=GROUPS.reduce((a,g)=>a+g.behind,0)/(GROUPS.length||1),est=260+Math.round(avg);
+ $('#paceAvg').textContent=`${GROUPS.length} groups out · round time ≈ ${Math.floor(est/60)}:${pad2(est%60)}`;
+ const slow=GROUPS.filter(g=>g.behind>=10);
+ $('#att').innerHTML=(slow.map(g=>`<div class="att"><span style="font-size:22px">🐢</span><div class="x"><b>${lab(g)} group · hole ${g.hole} · ${g.behind} min behind</b><small>Cart ${g.cart} · gap opening behind them</small></div>${tStat(g.t)?`<button class="mbtn done">${tStat(g.t)}</button>`:`<button class="mbtn" onclick="marshal(${g.t},${g.hole},'${lab(g)}')">Send ranger</button>`}</div>`).join('')
+  + S.orders.filter(o=>o.status!=='done'&&o.status!=='ready'&&agoMin(o.t)>=12).map(o=>`<div class="att"><span style="font-size:22px">🍔</span><div class="x"><b>Grill order #${o.no} waiting ${agoMin(o.t)} min</b><small>${esc(o.name)}</small></div></div>`).join('')
+  + S.orders.filter(o=>/pickup/i.test(o.paid)&&o.status==='done').map(o=>`<div class="att"><span style="font-size:22px">💵</span><div class="x"><b>#${o.no} picked up but not paid</b><small>${esc(o.name)} · ${money(o.total)}</small></div></div>`).join(''))
+  + (S.tasks||[]).filter(k=>k.kind==='issue'&&k.st==='open').map(k=>`<div class="att"><span style="font-size:22px">🛠️</span><div class="x"><b>${esc(k.title)}</b><small>Reported by ranger · ${hm(k.at)}</small></div><button class="mbtn" onclick="doneTask(${k.id},'fixed by grounds');S=liveGet();render()">Mark fixed</button></div>`).join('')
+  ||'<div style="color:var(--mut)">All clear. Nothing needs you right now.</div>';
+ return GROUPS;
+}
+function marshal(t,h,l){SENT.add(t);addTask({kind:'pace',t,hole:h,title:`Pace check · ${l} group on hole ${h}`,log:`Marshal sent to hole ${h} (${l} group)`});S=liveGet();toast('Sent to the Ranger app');render()}
+function tStat(t){const k=(S.tasks||[]).find(x=>x.t===t&&x.kind==='pace');return k?(k.st==='done'?'✓ Ranger visited':'Ranger on the way'):null}
+function kpis(){const O=S.orders.filter(o=>o.status!=='void'),paid=O.filter(o=>!/pickup/i.test(o.paid));const grill=paid.reduce((a,o)=>a+o.total,0),tips=paid.reduce((a,o)=>a+(o.tip||0),0);
+ const app=O.filter(o=>o.src==='app').length;const ready=O.filter(o=>o.readyAt&&o.readyAt-o.t>90000);const wait=ready.length>=3?Math.round(ready.reduce((a,o)=>a+(o.readyAt-o.t),0)/ready.length/60000):9;
+ const nd=new Date(NOW()),mm=nd.getHours()*60+nd.getMinutes();const rr=rndS(42);let slots=0;for(let t=420;t<=Math.min(mm,1012);t+=8){if(rr()<.25)continue;rr();slots++}const rounds=Math.round(slots*3.4);const golf=rounds*62,shop=Math.round(rounds*7.5),range=Math.max(0,Math.round((mm-600)/60))*90;
+ const k=(l,v,d)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+ if(S.live&&LS.on){$('#kpis').innerHTML=k('Grill orders',O.length,'live from the snack bar')+k('Grill sales',money(grill),'paid orders, incl. tips')+k('Grill tips',money(tips),'for staff at close')+k('Grill wait',ready.length>=3?wait+' min':'—','average order to ready')+k('Rounds & golf revenue','—','connects with the tee sheet');return}
+ $('#kpis').innerHTML=k('Rounds today',rounds,'<b>'+slots+'</b> groups teed off')+k('Revenue today',money(golf+shop+range+grill),`Golf ${money(golf)} · Grill ${money(grill)}`)+k('Grill orders',O.length,`<b>${O.length?Math.round(app/O.length*100):0}%</b> ordered in the app`)+k('Grill wait',wait+' min','average order to ready')+k('Grill tips',money(tips),'for staff at close')+k('Rewards today',(Math.round(rounds*.3)+app)+' visits','<b>'+Math.max(1,Math.floor(rounds/45))+'</b> new sign-ups');
+}
+function grill(){const O=S.orders;const c=st=>O.filter(o=>o.status===st).length;
+ $('#q3').innerHTML=`<div><b style="color:#ff8a8a">${c('new')}</b><span>New</span></div><div><b style="color:#f0c25a">${c('cooking')}</b><span>Cooking</span></div><div><b style="color:#7fd796">${c('ready')}</b><span>Ready</span></div>`;
+ const old=O.filter(o=>o.status==='new'||o.status==='cooking').sort((a,b)=>a.t-b.t)[0];$('#gWait').textContent=old?`oldest ticket ${agoMin(old.t)} min`:'no wait';
+ $('#ords').innerHTML=O.slice().sort((a,b)=>b.t-a.t).slice(0,7).map(o=>`<div class="ord"><span class="no">#${o.no}</span><span>${esc(o.name)} ${o.src==='app'?'<span class="ap">APP</span>':''}<br><span style="color:var(--mut)">${money(o.total)}${o.tip?' · tip '+money(o.tip):''}</span></span><span class="s ${o.status}">${{new:'New',cooking:'Cooking',ready:'Ready',done:'Picked up'}[o.status]}</span></div>`).join('')}
+function controls(){const st=S.status;
+ const seg=(id,key,opts)=>$(id).innerHTML=opts.map(([v,l,c])=>`<button class="${st[key]===v?'on '+c:''}" onclick="setC('${key}','${v}','${l}')">${l}</button>`).join('');
+ seg('#cCourse','course',[['open','Open','g'],['frost','Frost delay','y'],['closed','Closed','r']]);
+ seg('#cCart','cart',[['fairways','Fairways','g'],['cpo','Cart path only','y'],['walk','Walking only','r']]);
+ seg('#cRange','range',[['open','Open','g'],['closed','Closed','r']]);
+ $('#cLt').innerHTML=[[true,'Auto-detect'],[false,'Manual only']].map(([v,l])=>`<button class="${!!S.ltAuto===v?'on g':''}" onclick="const s=liveGet();s.ltAuto=${v};s.log.unshift({t:NOW(),x:'Lightning detection set to ${l}'});liveSet(s);S=s;render()">${l}</button>`).join('');
+ const b=$('#ltBtn');b.className='ltb'+(st.lightning?' clear':'');b.textContent=st.lightning?'✓ All clear · reopen course':'⚡ Lightning · clear course & sound horn';
+ const pill=(id,ok,txt,cls)=>$(id).innerHTML=`<span class="dot ${cls}"></span>${txt}`;
+ pill('#pCourse',0,st.lightning?'Lightning · course closed':{open:'Course open',frost:'Frost delay',closed:'Course closed'}[st.course],st.lightning||st.course==='closed'?'b':st.course==='frost'?'w':'');
+ pill('#pCart',0,{fairways:'Carts: fairways',cpo:'Cart path only',walk:'Walking only'}[st.cart],st.cart==='fairways'?'':st.cart==='cpo'?'w':'b');
+ pill('#pRange',0,st.range==='open'&&!st.lightning?'Range open':'Range closed',st.range==='open'&&!st.lightning?'':'b');
+ $('#log').innerHTML=S.log.slice(0,25).map(l=>`<div><span>${hm(l.t)}</span>${esc(l.x)}</div>`).join('')}
+function setC(k,v,l){setStatus({[k]:v},`${{course:'Course',cart:'Carts',range:'Range'}[k]} set to ${l}`);S=liveGet();toast(`${l} · sent to screens, website and app`);render()}
+function toggleLt(){const on=!S.status.lightning;if(on&&!confirm('Clear the course for lightning? This sounds the horns and texts everyone on the course.'))return;
+ setStatus({lightning:on,ltAt:NOW()},on?'⚡ Lightning: course cleared, horn sounded, golfers texted':'All clear: course reopened');S=liveGet();render()}
+async function weather(){try{const p=await (await fetch(`https://api.weather.gov/points/${LAT},${LON}`)).json();const h=await (await fetch(p.properties.forecastHourly)).json();const c=h.properties.periods[0];
+ $('#wT').textContent=c.temperature+'°';$('#wS').textContent=c.shortForecast;$('#wW').textContent=`Wind ${c.windSpeed} ${c.windDirection}`;
+ try{const a=await (await fetch(`https://api.weather.gov/alerts/active?point=${LAT},${LON}`)).json();const f=(a.features||[]).map(x=>x.properties.event);if(f.length){$('#wA').style.display='block';$('#wA').textContent='⚠ '+f.join(' · ')}}catch(e){}
+ $('#wxSrc').textContent='NWS · '+hm(NOW())}catch(e){$('#wT').textContent='54°';$('#wS').textContent='Partly sunny';$('#wW').textContent='Wind 6 mph SW · sample';$('#wxSrc').textContent='Sample (offline preview)'}}
+function radar(){const f=document.createElement('iframe');f.title='Radar';f.loading='lazy';f.src=`https://embed.windy.com/embed2.html?lat=${LAT}&lon=${LON}&detailLat=${LAT}&detailLon=${LON}&zoom=8&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&calendar=now&type=map&location=coordinates&metricWind=mph&metricTemp=%C2%B0F&radarRange=-1`;$('#radar').appendChild(f)}
+
+/* ===================== Add-on tabs ===================== */
+const A={tab:'live',pair:null};
+const ATABS=[['live','Live board'],['carts','Cart fleet'],['tracer','Phone tracer'],['staff','Staff & tips'],['sales','Pricing, waitlist & sales'],['prog','Lessons, leagues & outings'],['county','County report'],['reviews','Reviews']];
+function tabsA(){$('#atabs').innerHTML=ATABS.map(([k,l])=>`<button class="${A.tab===k?'on':''}" onclick="A.tab='${k}';render()">${l}</button>`).join('')}
+const kp=(l,v,d)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d||''}</div></div>`;
+function xCarts(){const F=fleet();const c=s=>F.filter(x=>x.st===s).length;const low=F.filter(x=>x.st==='out'&&x.batt<30);
+ return `<div class="x3">${kp('On the course',c('out'),'tracked by GPS tag')}${kp('Ready in the barn',c('barn'),'charged and clean')}${kp('Charging',c('charging'),'under 35% battery')}${kp('Out for service',c('service'),'not assigned to golfers')}</div>
+ <div class="x2"><div class="card"><h2>Fleet · 50 carts <span class="r">tap a cart</span></h2><div class="fl">${F.map(x=>`<button class="ct ${x.st} ${x.st==='out'&&x.batt<30?'low':''}" onclick="cartD(${x.no})">${x.no}<small>${x.st==='out'?'Hole '+x.g.hole:x.st==='service'?'Service':x.batt+'%'}</small></button>`).join('')}</div>
+ <div style="display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:10px"><span>🟩 On course</span><span>⬛ In barn</span><span>🟨 Charging</span><span>🟥 Service</span></div></div>
+ <div><div class="card"><h2>Needs attention</h2>${low.map(x=>`<div class="att"><span style="font-size:22px">🔋</span><div class="x"><b>Cart ${x.no} at ${x.batt}% on hole ${x.g.hole}</b><small>${teeLabel(x.g.t)} group · may not finish 18</small></div><button class="sm" onclick="addTask({kind:'pace',t:${x.g.t},hole:${x.g.hole},title:'Swap cart ${x.no} (low battery) on hole ${x.g.hole}',log:'Ranger sent to swap cart ${x.no}'});toast('Sent to the Ranger app')">Send swap</button></div>`).join('')||''}
+ ${F.filter(x=>x.st==='service').map(x=>`<div class="att"><span style="font-size:22px">🔧</span><div class="x"><b>Cart ${x.no}</b><small>${esc(x.note)}</small></div><button class="sm g" onclick="cartService(${x.no},'');S=liveGet();render()">Back in fleet</button></div>`).join('')}</div>
+ <div class="card"><h2>Cart rules</h2><div class="att"><div class="x"><b>${{fairways:'Fairways open · 90° rule',cpo:'Cart path only is ON',walk:'Carts are OFF today'}[S.status.cart]}</b><small>Set on the Live board. With GPS tags, a cart that leaves the path or enters a no-go zone (greens, tee boxes, the creek on 7) beeps and shows here.</small></div></div>
+ <div class="att"><div class="x"><b>End of day</b><small>The system lists any cart not back in the barn at close.</small></div><span class="badge">${c('out')} still out</span></div></div></div></div>
+ <div class="smp">Sample fleet. Live position and battery need GPS cart tags (for example Tagmarshal) or the cart maker's fleet system.</div>`}
+function cartD(no){const x=fleet().find(c=>c.no===no);if(x.st==='service'){cartService(no,'');}else{const n=prompt('Pull cart '+no+' for service? Describe the problem:','');if(!n)return;cartService(no,n)}S=liveGet();render()}
+function xStaff(){const P=S.staff;const on=P.filter(p=>p.in&&!p.out);const T=tipSplit(S);const tips=grillTips(S);
+ return `<div class="x3">${kp('Clocked in now',on.length,'of '+P.length+' scheduled today')}${kp('Hours so far',P.reduce((a,p)=>a+hrsOf(p),0).toFixed(1),'all departments')}${kp('Grill tip pool',money(tips),'split by hours worked')}${kp('Late or missing',P.filter(p=>!p.in).length,'not clocked in yet')}</div>
+ <div class="x2"><div class="card"><h2>Today's schedule &amp; time clock</h2><table class="tb"><tr><th>Name</th><th>Role</th><th>Shift</th><th>Status</th><th class="n">Hours</th><th></th></tr>
+ ${P.map(p=>`<tr><td><b>${esc(p.n)}</b></td><td>${esc(p.role)}</td><td>${esc(p.sched)}</td><td>${p.in&&!p.out?`<span class="badge">In since ${hm(p.in)}</span>`:p.out?`<span class="badge y">Out ${hm(p.out)}</span>`:'<span class="badge r">Not in</span>'}</td><td class="n">${hrsOf(p).toFixed(1)}</td><td class="n">${LS.on?'<span class="small muted">PIN at the snack bar</span>':`<button class="sm g" onclick="clockT('${p.id}');S=liveGet();render()">${p.in&&!p.out?'Clock out':'Clock in'}</button>`}</td></tr>`).join('')}</table>
+ <div class="smp">Staff clock in on the register or the staff app with a PIN. Names here are sample staff.</div></div>
+ <div class="card"><h2>Grill tip split <span class="r">auto, by hours</span></h2><table class="tb"><tr><th>Name</th><th class="n">Hours</th><th class="n">Share</th></tr>${T.map(x=>`<tr><td><b>${x.p.n}</b></td><td class="n">${x.h.toFixed(1)}</td><td class="n"><b>${money(x.amt)}</b></td></tr>`).join('')||'<tr><td colspan="3" style="color:var(--mut)">No grill staff clocked in yet.</td></tr>'}</table>
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="sm" onclick="csvDown('highlandcreek-timesheet.csv',[['Name','Role','In','Out','Hours','Tips'],...S.staff.map(p=>[p.n,p.role,p.in?hm(p.in):'',p.out?hm(p.out):'',hrsOf(p).toFixed(2),(tipSplit(S).find(x=>x.p.id===p.id)?.amt||0).toFixed(2)])]);toast('Timesheet downloaded')">Export for payroll (CSV)</button></div>
+ <div class="smp">Split rule (pooled by hours, or each server keeps their own) is the club's choice.</div></div></div>`}
+function xSales(){const W=S.waitlist,G=S.gift;const gs=G.reduce((a,g)=>a+g.amt,0);const d15=S.pricing.find(p=>p.id==='p1').on;
+ const rows=[[780,35],[796,25],[812,50],[828,25],[844,0],[860,50],[876,75]];
+ return `<div class="x3">${kp('Gift cards & packs',money(gs),G.length+' sold · paid up front')}${kp('On the waitlist',W.filter(w=>w.st==='waiting').length,'golfers wanting a full time')}${kp('Range members',S.members.range,'unlimited Range plan')}${kp('Pricing rules on',S.pricing.filter(p=>p.on).length,'of '+S.pricing.length)}</div>
+ <div class="x2"><div><div class="card"><h2>Demand pricing rules</h2>${S.pricing.map(p=>`<div class="att"><div class="x"><b>${p.n} ${p.adj?`<span class="badge y">${p.adj}%</span>`:'<span class="badge">Full rate</span>'}</b><small>${p.d}</small></div><button class="tg ${p.on?'':'off'}" onclick="const s=liveGet();const r=s.pricing.find(x=>x.id==='${p.id}');r.on=!r.on;s.log.unshift({t:NOW(),x:'Pricing rule &quot;${p.n}&quot; turned '+(r.on?'on':'off')});liveSet(s);S=s;render()"></button></div>`).join('')}
+ <div class="smp">Prices never go below a floor the club sets, and posted senior, junior and hero rates stay as they are. Any county limits on rates are built in as rules.</div></div>
+ <div class="card"><h2>This afternoon · what golfers see online</h2><table class="tb"><tr><th>Tee time</th><th>Booked</th><th class="n">Posted</th><th class="n">Online price</th></tr>${rows.map(([t,f])=>{const cut=d15&&f<50;return`<tr><td>${teeLabel(t)}</td><td>${f}% full</td><td class="n">$59</td><td class="n"><b style="color:${cut?'#f0c25a':'inherit'}">${cut?'$50':'$59'}</b></td></tr>`}).join('')}</table></div></div>
+ <div><div class="card"><h2>Waitlist</h2>${W.map(w=>`<div class="att"><div class="x"><b>${esc(w.name)} · ${w.n} players</b><small>Wants ${w.want}</small></div>${w.st==='waiting'?`<button class="sm" onclick="offerW('${w.id}')">Offer open time</button>`:w.st==='offered'?'<span class="badge y">Text sent · holding 15 min</span>':'<span class="badge">Booked</span>'}</div>`).join('')}
+ <div class="smp">When a booked time cancels, the system texts the next golfer who fits and holds the time for 15 minutes. It can run on its own.</div></div>
+ <div class="card"><h2>Gift cards &amp; round packs</h2><table class="tb">${G.slice().reverse().map(g=>`<tr><td>${hm(g.t)}</td><td><b>${esc(g.what)}</b><br><span style="color:var(--mut)">${esc(g.who)} → ${esc(g.to)}</span></td><td class="n">${money(g.amt)}</td></tr>`).join('')}</table><div class="smp">Sold on the website, in the Rewards app and at the counter. Balances live on the golfer's profile, so there is no card to lose.</div></div></div></div>`}
+function offerW(id){const s=liveGet();const w=s.waitlist.find(x=>x.id===id);w.st='offered';w.slot=w.want.split(' ')[0]+' 9:12 AM';s.log.unshift({t:NOW(),x:`Waitlist: ${w.slot} offered to ${w.name} by text`});liveSet(s);S=s;toast('Text sent to '+w.name);render()}
+function xProg(){const E=S.events;
+ return `<div class="x2"><div class="card"><h2>Lessons &amp; fittings <span class="r">the pro's calendar</span></h2><table class="tb"><tr><th>When</th><th>What</th><th>Golfer</th><th class="n">Paid</th></tr>
+ ${S.lessons.map(l=>`<tr><td>${l.when}</td><td>${l.type}</td><td><b>${esc(l.who)}</b></td><td class="n">${money(l.price)}</td></tr>`).join('')}
+ ${S.lessonSlots.filter(sl=>!S.lessons.some(l=>l.slot===sl.id)).map(sl=>`<tr style="color:var(--mut)"><td>${sl.when}</td><td>${sl.type}</td><td>Open · bookable online</td><td class="n">${money(sl.price)}</td></tr>`).join('')}</table>
+ <div class="smp">Golfers book and pay in the Rewards app or on the website. The pro sets the open times and prices (sample prices shown).</div></div>
+ <div>${E.map(e=>`<div class="card"><h2>${esc(e.kind)} <span class="r">${esc(e.when)}</span></h2><div class="att" style="border:0;padding-top:0"><div class="x"><b style="font-size:18px">${esc(e.n)}</b><small>${e.in} of ${e.cap} spots filled${e.food?' · '+esc(e.food):''}</small><div style="height:8px;background:#2a2420;border-radius:99px;margin-top:8px"><div style="height:8px;border-radius:99px;background:var(--gold);width:${e.in/e.cap*100}%"></div></div></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sm" onclick="A.pair=A.pair==='${e.id}'?null:'${e.id}';render()">${A.pair===e.id?'Hide pairings':'Build pairings'}</button>${e.food?`<button class="sm ${e.sent?'g':''}" onclick="foodE('${e.id}')">${e.sent?'✓ Food order at the grill':'Send food order to the grill'}</button>`:''}<button class="sm g" onclick="toast('Live scoring board opens (demo)')">Live scoring</button></div>
+ ${A.pair===e.id?`<table class="tb" style="margin-top:10px">${Array.from({length:5},(_,i)=>`<tr><td><b>${e.kind==='Outing'?'Hole '+(i*4+1):teeLabel(480+i*8)}</b></td><td>${[0,1,2,3].map(j=>NAMES[(i*4+j+e.in)%NAMES.length]).join(' · ')}</td></tr>`).join('')}<tr><td colspan="2" style="color:var(--mut)">…and ${Math.ceil(e.in/4)-5} more groups, balanced by handicap</td></tr></table>`:''}</div>`).join('')}</div></div>`}
+function foodE(id){const s=liveGet();const e=s.events.find(x=>x.id===id);if(e.sent)return;e.sent=true;liveSet(s);addOrder({src:'counter',name:'Outing · '+e.n,items:[{k:'burger',n:MI('burger').n,p:MI('burger').p,q:12,mods:['Buffet tray 1 of 6']},{k:'soda',n:MI('soda').n,p:MI('soda').p,q:12,mods:[]}],paid:'House account · Outing',pickup:'Bar'});S=liveGet();toast('Sent to the Snack Bar kitchen screen');render()}
+const CR=[['Regular (18 w/ cart)',1480],['Senior 60+ / Hero / College',1105],['Twilight',640],['Junior',118],['9 holes',395],['League & outing play',512]];const CTOT=CR.reduce((a,r)=>a+r[1],0);
+ const CV=[['Green & cart fees',212400],['Range Range',38150],['Taproom & Grill',41980],['Pro shop',18730],['Lessons & fittings',4200],['Gift cards & packs',6315]];
+function xCounty(){const m=new Date(NOW()).toLocaleString('en-US',{month:'long',year:'numeric'});
+ const R=CR,V=CV,tot=CTOT;const vt=V.reduce((a,r)=>a+r[1],0);
+ return `<div class="card"><h2>Monthly report · Mecklenburg County Park and Recreation <span class="r">${m}</span></h2>
+ <div class="x3">${kp('Rounds played',tot.toLocaleString(),'<b>+6%</b> vs. same month last year')}${kp('Gross revenue','$'+vt.toLocaleString(),'all departments')}${kp('Days closed / delayed','2 · 5','weather and frost, from the course log')}${kp('Rewards members',486,'<b>+52</b> this month')}</div>
+ <div class="x2"><div><table class="tb"><tr><th>Rounds by rate</th><th class="n">Rounds</th><th class="n">Share</th></tr>${R.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1].toLocaleString()}</td><td class="n">${Math.round(r[1]/tot*100)}%</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${tot.toLocaleString()}</b></td><td class="n">100%</td></tr></table></div>
+ <div><table class="tb"><tr><th>Revenue by department</th><th class="n">Amount</th></tr>${V.map(r=>`<tr><td>${r[0]}</td><td class="n">$${r[1].toLocaleString()}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>$${vt.toLocaleString()}</b></td></tr></table></div></div>
+ <div class="noprint" style="display:flex;gap:8px;margin-top:14px"><button class="sm" onclick="window.print()">Print / save as PDF</button><button class="sm g" onclick="csvDown('highlandcreek-county-report.csv',[['Category','Value'],...CR,...CV]);toast('Report downloaded')">Download CSV</button><button class="sm g" onclick="toast('Demo: report scheduled for the 1st of each month')">Email on the 1st of each month</button></div>
+ <div class="smp">Sample numbers. The system fills this from the tee sheet, registers and course log on its own. The layout gets matched to whatever the county and the management company actually require.</div></div>`}
+function xReviews(){const V=S.reviews;
+ return `<div class="x3">${kp('Thank-you messages sent',V.sent,'this week, after each round')}${kp('Google reviews posted',V.posted,'from those messages')}${kp('Private feedback',V.priv.filter(p=>!p.done).length,'needs a reply')}${kp('Newest GolfPass review','Sep 2023','before this program')}</div>
+ <div class="x2"><div class="card"><h2>Private feedback <span class="r">never posted publicly</span></h2>${V.priv.map((p,i)=>`<div class="att"><div class="x"><b>${'★'.repeat(p.stars)}${'☆'.repeat(5-p.stars)} · ${esc(p.who)}</b><small>${esc(p.txt)}</small></div>${p.done?'<span class="badge">Replied</span>':`<button class="sm" onclick="const s=liveGet();s.reviews.priv[${i}].done=true;s.log.unshift({t:NOW(),x:'Pro shop replied to private feedback from ${esc(p.who)}'});liveSet(s);S=s;toast('Reply sent with a grill credit');render()">Reply + $5 grill credit</button>`}</div>`).join('')||'<div style="color:var(--mut)">Nothing waiting.</div>'}
+ <div class="smp">Golfers who rate a round 3 stars or lower are asked what went wrong, and it comes here instead of going public.</div></div>
+ <div class="card"><h2>Recent public reviews</h2>${V.list.slice().reverse().map(r=>`<div class="att"><div class="x"><b>${'★'.repeat(r.stars)} · ${esc(r.who)}</b><small>${esc(r.txt)}<br>${esc(r.when)}</small></div></div>`).join('')}<div class="smp">Happy golfers get a one-tap link to the club's Google review page.</div></div></div>`}
+
+
+/* ===================== Phone tracer (QR course companion) ===================== */
+A.relay=A.relay||[];A.sel=A.sel||null;A.rp=null;A.sbRows=[];A.link=SB_ON?sbLinkSession():null;if(A.link==='invite'||A.link==='recovery')A.tab='tracer';A.day=null;A.sbMsg='';A.sbLast=0;
+const dayStr=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+async function sbLoad(full){if(!SB_ON||!sbSess())return;const day=A.day||dayStr(Date.now());const start=new Date(day+'T04:00:00'),end=new Date(start.getTime()+24*3600e3);
+ try{const maxId=A.sbRows.reduce((m,r)=>Math.max(m,r.sid||0),0);const rows=full||!A.sbRows.length?await sbPings(start.toISOString(),end.toISOString()):await sbPings(start.toISOString(),end.toISOString(),maxId);
+  if(full)A.sbRows=rows;else{A.sbRows=A.sbRows.concat(rows.filter(r=>!A.sbRows.some(q=>q.sid===r.sid)));A.sbRows.sort((a,b)=>a.t-b.t)}A.sbMsg='';A.sbLast=Date.now()}catch(e){A.sbMsg=e.message==='signin'?'':'Could not load: '+e.message}if(A.tab==='tracer'&&!A.rp)render()}
+setInterval(()=>{if(SB_ON&&A.tab==='tracer'&&sbSess()&&(!A.day||A.day===dayStr(Date.now())))sbLoad(false)},15000);
+async function sbDoLogin(){const e=document.getElementById('sbE').value.trim(),p=document.getElementById('sbP').value;A.sbMsg='Signing in…';render();try{await sbLogin(e,p);if(!LIVE_REAL){location.reload();return}A.sbMsg='';await lsAdmin();await sbLoad(true)}catch(x){A.sbMsg=x.message;render()}}
+function sbSetPw(){return `<div class="card" style="max-width:460px;margin:40px auto"><h2>${A.link==='invite'?'Welcome — set your password':'Choose a new password'}</h2><div style="color:var(--mut);font-size:14px;margin-bottom:12px">At least 10 characters. You'll use it with your email to open the tracer.</div>
+ <input id="pw1" type="password" placeholder="New password" autocomplete="new-password" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#120f0d;color:var(--ink);margin-bottom:8px">
+ <input id="pw2" type="password" placeholder="Type it again" autocomplete="new-password" onkeydown="if(event.key==='Enter')sbDoSetPw()" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#120f0d;color:var(--ink);margin-bottom:10px">
+ <button onclick="sbDoSetPw()" style="width:100%;padding:12px;border-radius:10px;border:0;background:var(--gold);color:#1b1408;font-weight:800">Save password</button><div style="color:#ff8a8d;margin-top:8px;font-size:14px">${esc(A.sbMsg||'')}</div></div>`}
+async function sbDoSetPw(){const a=document.getElementById('pw1').value,b=document.getElementById('pw2').value;if(a.length<10){A.sbMsg='Use at least 10 characters.';return render()}if(a!==b){A.sbMsg="Those don't match.";return render()}
+ try{await sbSetPassword(a);A.link=null;A.sbMsg='';A.sbLast=0;render()}catch(e){A.sbMsg=e.message;render()}}
+async function sbDoForgot(){const e=document.getElementById('sbE').value.trim();if(!e){A.sbMsg='Type your email first.';return render()}A.sbMsg=(await sbForgot(e))?'If that email has a login, a reset link is on its way.':'Could not send the reset email.';render()}
+function sbSignin(){return `<div class="card" style="max-width:460px;margin:40px auto"><h2>Staff sign-in</h2><div style="color:var(--mut);font-size:14px;margin-bottom:12px">Cart positions are private. Sign in with your staff login to see the tracer.</div>
+ <input id="sbE" type="email" placeholder="Email" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#120f0d;color:var(--ink);margin-bottom:8px">
+ <input id="sbP" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')sbDoLogin()" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#120f0d;color:var(--ink);margin-bottom:10px">
+ <button onclick="sbDoLogin()" style="width:100%;padding:12px;border-radius:10px;border:0;background:var(--gold);color:#1b1408;font-weight:800">Sign in</button><div style="margin-top:10px;font-size:14px"><a href="#" onclick="sbDoForgot();return false" style="color:var(--mut)">Forgot password?</a></div><div style="color:#ff8a8d;margin-top:8px;font-size:14px">${esc(A.sbMsg||'')}</div></div>`}
+function pingsAll(){const seen=new Set(),out=[];(SB_ON?A.sbRows:[...(liveGet().pings||[]),...A.relay]).forEach(m=>{if(!m||!m.id)return;const k=m.id+'|'+m.t+'|'+m.k;if(seen.has(k))return;seen.add(k);out.push(m)});return out.sort((a,b)=>a.t-b.t)}
+function phones(){const P={};pingsAll().forEach(m=>{const o=P[m.id]=P[m.id]||{id:m.id,n:m.n,c:m.c,tr:[],done:false};if(m.k==='round'){o.done=true;return}o.n=m.n||o.n;o.c=m.c||o.c;o.tr.push(m)});
+ return Object.values(P).filter(o=>o.tr.length).map(o=>{const l=o.tr[o.tr.length-1];const onH=o.tr.filter(t=>t.h===l.h);const min=Math.round((l.t-onH[0].t)/60000);return{...o,last:l,ago:Math.round(((SB_ON?Date.now():NOW())-l.t)/60000),hmin:min,hexp:PACE_MIN[PAR[l.h]]}}).sort((a,b)=>b.last.t-a.last.t)}
+function xTracer(){if(SB_ON&&(A.link==='invite'||A.link==='recovery'))return sbSetPw();if(SB_ON&&!sbSess())return sbSignin();if(SB_ON&&!A.sbLast&&!A.sbMsg){A.sbMsg='Loading…';sbLoad(true)}const L=phones(),now=NOW();const col=o=>o.done?'#888':o.ago<=4?'#3fae5c':o.ago<=12?'#e0a526':'#888';
+ if(!A.sel&&L.length)A.sel=L[0].id;const sel=L.find(o=>o.id===A.sel);
+ const dots=L.filter(o=>!o.done&&o.ago<240).map(o=>({x:o.last.x,y:o.last.y,c:col(o),l:o.c?'Cart '+o.c:o.n}));
+ const st=sel?roundStats(sel.tr):[];
+ return `<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:12px">
+ <div class="card"><h2><span class="live"></span> Where the phones are <span class="r">${SB_ON?`<input type="date" value="${A.day||dayStr(Date.now())}" onchange="A.day=this.value;A.sel=null;A.sbRows=[];sbLoad(true)" style="background:#120f0d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:3px 6px;margin-right:8px"><a href="#" onclick="sbLogout();A.sbRows=[];A.sbLast=0;render();return false" style="color:var(--mut);margin-right:10px">Sign out</a>${A.sbMsg?esc(A.sbMsg)+' · ':''}`:''}green = pinged in last 4 min · amber = 12 min · gray = older</span></h2><div style="height:470px;border-radius:12px;overflow:hidden">${courseSVG({dots,labels:true})}</div>
+ <div style="color:var(--mut);font-size:13px;margin-top:8px">Guests scan the QR in the clubhouse or on the cart. Each time they open it for a yardage, their spot lands here. No app download, any iPhone or Android.</div></div>
+ <div class="card"><h2>Phones on the course <span class="r">${L.filter(o=>!o.done&&o.ago<=12).length} active</span></h2>
+ ${L.length?`<table class="tb"><tr><th>Golfer</th><th>Hole</th><th>Last ping</th><th>On hole</th></tr>${L.map(o=>{const d=o.hmin-o.hexp;return `<tr style="cursor:pointer;${o.id===A.sel?'background:#2a2216':''}" data-id="${esc(o.id)}" onclick="A.sel=this.dataset.id;A.rp=null;render()"><td><b>${esc(o.n||'Guest')}</b>${o.c?` · cart ${esc(o.c)}`:''}</td><td>${o.done?'Done':o.last.h+1}</td><td><span style="color:${col(o)}">●</span> ${o.ago<1?'now':o.ago+' min'}</td><td style="color:${o.done?'var(--mut)':d<=2?'#7fd796':d<=6?'#f0c35a':'#ff8a8d'}">${o.done?'–':o.hmin+' min'}</td></tr>`}).join('')}</table>`:`<div style="color:var(--mut)">No phones yet today. Try it: open <a style="color:var(--gold)" href="Course_Companion.html?demo" target="_blank">the Course Companion in demo mode</a> in this browser and tap "Mark my shot" a few times.</div>`}</div></div>
+ ${sel?`<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:12px"><div class="card"><h2>Round replay · ${esc(sel.n||'Guest')}${sel.c?' · cart '+esc(sel.c):''} <span class="r"><button class="noprint" style="border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 12px;font-weight:700" onclick="replay()">▶ Replay</button> <button class="noprint" style="border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 12px;font-weight:700" onclick="trCsv()">CSV</button></span></h2>
+ <div id="rpmap" style="height:470px;border-radius:12px;overflow:hidden">${courseSVG({trail:sel.tr,labels:true})}</div><div id="rpt" style="color:var(--mut);font-size:13px;margin-top:8px">${sel.tr.length} dots from ${hm(sel.tr[0].t)} to ${hm(sel.tr[sel.tr.length-1].t)}. Big dots = they opened the app (usually a shot). Small = cart travel with the screen on.</div></div>
+ <div class="card"><h2>Pace by hole</h2><table class="tb"><tr><th>Hole</th><th>Par</th><th>Time</th><th>vs target</th><th>Shots</th></tr>${st.map(o=>{const d=o.min-o.exp;return `<tr><td><b>${o.h+1}</b></td><td>${o.par}</td><td>${o.min} min</td><td style="color:${d<=1?'#7fd796':d<=4?'#f0c35a':'#ff8a8d'}">${d<=1?'On pace':'+'+d+' min'}</td><td>${o.shots}</td></tr>`}).join('')}</table>
+ ${accCard()}<div style="color:var(--mut);font-size:13px;margin-top:8px">Targets: par 3 = 11 min, par 4 = 14, par 5 = 17 (about 4 h 20 m a round). The slowest holes are where a ranger visit or a tee-time gap helps.</div></div></div>`:''}`}
+function accCard(){const C=pingsAll().filter(m=>m.k==='chk'&&m.rf);if(!C.length)return '';const R=C.map(m=>{const g=toGreen(m.h,[m.x,m.y]);return{h:m.h,app:g.m,rf:m.rf,d:g.m-m.rf,who:m.n}});const avg=Math.round(R.reduce((a,r)=>a+Math.abs(r.d),0)/R.length*10)/10;
+ return `<div style="height:14px"></div><h2>Yardage check vs rangefinder <span class="r">avg off ${avg} yds</span></h2><table class="tb"><tr><th>Hole</th><th>App</th><th>Rangefinder</th><th>Diff</th><th>By</th></tr>${R.map(r=>`<tr><td>${r.h+1}</td><td>${r.app}</td><td>${r.rf}</td><td style="color:${Math.abs(r.d)<=5?'#7fd796':Math.abs(r.d)<=10?'#f0c35a':'#ff8a8d'}">${r.d>0?'+':''}${r.d}</td><td>${esc(r.who||'')}</td></tr>`).join('')}</table>`}
+function replay(){const sel=phones().find(o=>o.id===A.sel);if(!sel)return;clearInterval(A.rp);let i=1;const box=document.getElementById('rpmap'),t=document.getElementById('rpt');
+ A.rp=setInterval(()=>{if(!document.getElementById('rpmap')){clearInterval(A.rp);return}const tr=sel.tr.slice(0,i);const l=tr[tr.length-1];
+  box.innerHTML=courseSVG({trail:tr,labels:true,me:[l.x,l.y]});t.textContent=`${hm(l.t)} · hole ${l.h+1} · ${Math.round(ydsU([l.x,l.y],pinOf(l.h)))} yds to the pin`;if(++i>sel.tr.length)clearInterval(A.rp)},260)}
+function trCsv(){const sel=phones().find(o=>o.id===A.sel);if(!sel)return;csvDown('tracer-'+(sel.c?'cart'+sel.c:sel.id)+'.csv',[['time','golfer','cart','hole','par','type','x','y','yds_to_pin']].concat(sel.tr.map(t=>[new Date(t.t).toISOString(),sel.n||'',sel.c||'',t.h+1,PAR[t.h],t.k,t.x,t.y,Math.round(ydsU([t.x,t.y],pinOf(t.h)))])))}
+try{trSub(m=>{if(m&&m.id){A.relay.push(m);if(A.relay.length>4000)A.relay.splice(0,1000);if(A.tab==='tracer'&&!A.rp)render()}})}catch(e){}
+function render(){S=liveGet();tabsA();kpis();controls();course();grill();const live=A.tab==='live';$('#kpis').classList.toggle('hide',!live);document.querySelector('main').classList.toggle('hide',!live);const x=$('#extra');x.classList.toggle('hide',live);if(!live)x.innerHTML={carts:xCarts,tracer:xTracer,staff:xStaff,sales:xSales,prog:xProg,county:xCounty,reviews:xReviews}[A.tab]()}
+setInterval(()=>$('#clock').textContent=hm(NOW()),10000);$('#clock').textContent=hm(NOW());
+onLive(s=>{S=s;render()});setInterval(render,60000);
+render();weather();radar();setInterval(weather,600000);
+
+/* ===== Live connection to the snack bar and other staff screens ===== */
+async function lsAdmin(){const ok=await lsStart();if(ok&&LS.role==='snackbar')document.getElementById('roleBlock').classList.add('on');
+ if(ok&&!document.getElementById('liveNote')){const n=document.createElement('div');n.id='liveNote';n.style.cssText='background:#1f7a3a;color:#fff;font:700 15px/1.4 Inter,sans-serif;padding:10px 18px';n.textContent='Live: snack bar orders, sold-out items, course status and the time clock are real. Tee sheet groups, carts, lessons and pricing panels stay sample data until those systems connect.';const h=document.querySelector('header');h&&h.after(n)}
+ if(typeof kpis==='function'){S=liveGet();try{render()}catch(e){}}return ok}
+function lsInfo(){const t=document.getElementById('lsTip');t.textContent=LS.on?(LS.off?'Offline. Changes are saved on this computer and go up when the connection is back.':'Live. Snack bar orders, sold-out items, course status and the time clock are shared with the snack bar tablet.'):'Local demo. Sign in on the Phone tracer tab to connect this board to the live snack bar.';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',5000)}
+if(LIVE_REAL)lsAdmin().then(()=>lsBadge());
+</script>
+<div id="lsTip"></div><div id="roleBlock"><div><h2 style="font:700 28px Georgia,serif;margin:0 0 8px">This login is for the snack bar</h2><p>The Admin Board is for managers only. Open the Snack Bar POS on this device instead.</p><button onclick="location.href='Snack_Bar_Portal.html'">Open the Snack Bar POS</button> <button onclick="sbLogout();location.reload()">Sign out</button></div></div>
+</body></html>

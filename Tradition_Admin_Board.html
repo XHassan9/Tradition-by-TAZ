@@ -106,7 +106,7 @@ main{display:grid;grid-template-columns:330px 1fr 380px;gap:12px;min-height:0}
    <div class="card"><h2><span class="live"></span> On the course <span class="r" id="paceAvg"></span></h2>
     <div class="nine"><div class="lab">Front nine</div><div class="holes" id="f9"></div></div>
     <div class="nine"><div class="lab">Back nine</div><div class="holes" id="b9"></div></div>
-    <div style="display:flex;gap:16px;font-size:13px;color:var(--mut)"><span>🟩 On pace</span><span>🟨 Up to 10 min behind</span><span>🟥 10+ min behind</span><span style="margin-left:auto">Pace from cart tags + TeeUp scoring</span></div>
+    <div style="display:flex;gap:16px;font-size:13px;color:var(--mut)"><span>🟩 On pace</span><span>🟨 Up to 10 min behind</span><span>🟥 10+ min behind</span><span style="margin-left:auto">Pace from cart tags + phone scoring</span></div>
    </div>
    <div class="card"><h2>Needs attention</h2><div id="att"></div></div>
   </section>
@@ -332,7 +332,7 @@ const TEES=[ // yardages from the club's scorecard image, read Nov 16 2026
  {n:'Green',c:'#1f4d2b',hc:'8-16',rs:'70.5 / 134',y:[362,414,485,396,174,324,326,129,457,356,196,424,362,463,140,354,365,479]},
  {n:'White',c:'#8a8a8a',hc:'17+',rs:'68.3 / 125 (M) · 73.6 / 134 (W)',y:[342,373,449,370,160,315,316,117,430,341,162,342,329,438,132,332,331,459]},
  {n:'Red',c:'#7a2a1f',hc:'',rs:'64.4 / 113 (M) · 68.7 / 122 (W)',y:[315,348,368,292,123,266,267,114,329,309,133,280,291,347,108,265,301,388],si:[3,1,11,5,13,7,9,15,17,4,16,8,2,18,12,10,6,14]}];
-// ---- course geometry (OpenStreetMap, from TeeUp) + tracer helpers ----
+// ---- course geometry (OpenStreetMap) + tracer helpers ----
 const KX=.816,GH=930,GW=1640,YPU=1.214,G={w:[],f:[],g:[],o:[],h:[],H:[],c:[]};
 GEO.split(';').forEach(s=>{s=s.trim();if(!s)return;const i=s.indexOf(':'),k=s[0],ref=s.slice(1,i),b=s.slice(i+1).trim();if(k==='B'||k==='T')return;
  let x=0,y=0;const pts=b.split(' ').map(d=>{const[a,c]=d.split(',').map(Number);x+=a;y+=c;return[x*KX,GH-y]});if(k==='H')G.H[+ref-1]=pts;else if(G[k])G[k].push(pts)});
@@ -493,7 +493,7 @@ function xProg(){const E=S.events;
  ${S.lessonSlots.filter(sl=>!S.lessons.some(l=>l.slot===sl.id)).map(sl=>`<tr style="color:var(--mut)"><td>${sl.when}</td><td>${sl.type}</td><td>Open · bookable online</td><td class="n">${money(sl.price)}</td></tr>`).join('')}</table>
  <div class="smp">Golfers book and pay in the Rewards app or on the website. The pro sets the open times and prices (sample prices shown).</div></div>
  <div>${E.map(e=>`<div class="card"><h2>${esc(e.kind)} <span class="r">${esc(e.when)}</span></h2><div class="att" style="border:0;padding-top:0"><div class="x"><b style="font-size:18px">${esc(e.n)}</b><small>${e.in} of ${e.cap} spots filled${e.food?' · '+esc(e.food):''}</small><div style="height:8px;background:#2a2420;border-radius:99px;margin-top:8px"><div style="height:8px;border-radius:99px;background:var(--gold);width:${e.in/e.cap*100}%"></div></div></div></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sm" onclick="A.pair=A.pair==='${e.id}'?null:'${e.id}';render()">${A.pair===e.id?'Hide pairings':'Build pairings'}</button>${e.food?`<button class="sm ${e.sent?'g':''}" onclick="foodE('${e.id}')">${e.sent?'✓ Food order at the grill':'Send food order to the grill'}</button>`:''}<button class="sm g" onclick="toast('Live scoring board opens in TeeUp (demo)')">Live scoring</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sm" onclick="A.pair=A.pair==='${e.id}'?null:'${e.id}';render()">${A.pair===e.id?'Hide pairings':'Build pairings'}</button>${e.food?`<button class="sm ${e.sent?'g':''}" onclick="foodE('${e.id}')">${e.sent?'✓ Food order at the grill':'Send food order to the grill'}</button>`:''}<button class="sm g" onclick="toast('Live scoring board opens (demo)')">Live scoring</button></div>
  ${A.pair===e.id?`<table class="tb" style="margin-top:10px">${Array.from({length:5},(_,i)=>`<tr><td><b>${e.kind==='Outing'?'Hole '+(i*4+1):teeLabel(480+i*8)}</b></td><td>${[0,1,2,3].map(j=>NAMES[(i*4+j+e.in)%NAMES.length]).join(' · ')}</td></tr>`).join('')}<tr><td colspan="2" style="color:var(--mut)">…and ${Math.ceil(e.in/4)-5} more groups, balanced by handicap</td></tr></table>`:''}</div>`).join('')}</div></div>`}
 function foodE(id){const s=liveGet();const e=s.events.find(x=>x.id===id);if(e.sent)return;e.sent=true;liveSet(s);addOrder({src:'counter',name:'Outing · '+e.n,items:[{k:'burger',n:MI('burger').n,p:MI('burger').p,q:12,mods:['Buffet tray 1 of 6']},{k:'soda',n:MI('soda').n,p:MI('soda').p,q:12,mods:[]}],paid:'House account · Outing',pickup:'Bar'});S=liveGet();toast('Sent to the Snack Bar kitchen screen');render()}
 const CR=[['Regular (18 w/ cart)',1480],['Senior 60+ / Hero / College',1105],['Twilight',640],['Junior',118],['9 holes',395],['League & outing play',512]];const CTOT=CR.reduce((a,r)=>a+r[1],0);

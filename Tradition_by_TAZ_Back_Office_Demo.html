@@ -424,7 +424,7 @@ function seed(){
  for(let i=0;i<64;i++){
   const n=FN[Math.floor(R()*FN.length)]+' '+LN[Math.floor(R()*LN.length)]+'.';
   const tags=[];const r=R();
-  if(r<.18)tags.push('Sunday Group');if(R()<.22)tags.push('Senior 60+');if(R()<.12)tags.push('Twilight regular');if(R()<.07)tags.push('Junior');if(R()<.1)tags.push('Hero');if(R()<.3)tags.push('eClub');if(R()<.12)tags.push('Birthday Club');
+  if(r<.18)tags.push('Men’s League');if(R()<.22)tags.push('Senior 60+');if(R()<.12)tags.push('Twilight regular');if(R()<.07)tags.push('Junior');if(R()<.1)tags.push('Hero');if(R()<.3)tags.push('eClub');if(R()<.12)tags.push('Birthday Club');
   const last=Math.floor(R()*R()*140);
   golfers.push({id:'g'+i,n,tags,rounds:Math.floor(4+R()*46),spend:Math.round(300+R()*3800),last:addDays(TODAY,-last),house:R()<.12?Math.round(R()*260):0,phone:'(704) 555-'+String(1000+Math.floor(R()*8999)),email:n.split(' ')[0].toLowerCase()+'.'+n.split(' ')[1][0].toLowerCase()+'@example.com',bday:Math.floor(1+R()*12),hcp:Math.round(R()*28)});
  }
@@ -448,7 +448,7 @@ function seed(){
    }
   }
   if(rateSet(k)==='mt'&&d>=0)blocks[k]=[{from:8*60,to:8*60+48,label:'Seniors league'}];
-  if(new Date(k+'T12:00:00').getDay()===0)blocks[k]=[{from:7*60+30,to:8*60+34,label:'Sunday Group — John'}];
+  if(new Date(k+'T12:00:00').getDay()===0)blocks[k]=[{from:7*60+30,to:8*60+34,label:'Men’s League — John'}];
  }
  for(const k in blocks)for(const b of blocks[k])for(let m=b.from;m<=b.to;m+=8)delete tee[k][m];
  // inventory
@@ -511,10 +511,10 @@ const FIX={
  pos:'<b>What this fixes:</b> the register is tied to the tee sheet. Rates follow the day and time automatically, and house accounts, gift cards and rain checks are tenders here, not side lists.',
  inv:'<b>What this fixes:</b> every register sale takes stock down right away. Low items flag themselves and a reorder list is one click.',
  eod:'<b>What this fixes:</b> count the drawer and see over/short against what the register says, split by tender and category, before you close the day.',
- golf:'<b>What this fixes:</b> one profile per golfer with rounds, spend, house account, rain checks and the clubs they belong to (eClub, Birthday Club, Sunday Group).',
+ golf:'<b>What this fixes:</b> one profile per golfer with rounds, spend, house account, rain checks and the clubs they belong to (eClub, Birthday Club, Men’s League).',
  mkt:'<b>What this fixes:</b> segments build themselves from real play, like lapsed golfers or twilight regulars, so you can fill slow tee times from the same system.',
  bays:'<b>New:</b> Toptracer bay bookings sit next to the tee sheet and ring up at the same register.',
- league:'<b>Already tested at The Tradition:</b> TeeUp live scoring ran during the Sunday Group round on Nov 29. Groups, leagues and member-guests get phone scoring, live leaderboards, skins and payouts tied to the tee sheet and register.',
+ league:'<b>Live scoring:</b> Groups, leagues and member-guests get phone scoring, live leaderboards, skins and payouts tied to the tee sheet and register.',
  grill:'<b>What this fixes:</b> a snack bar system built for the grill: big buttons, specials up top, one-tap sold out, cash change on screen, order numbers on a pickup board, and a simple shift close.',
  grill_old:' big buttons, modifiers that print the way the kitchen reads them, open tabs by name or cart, turn orders from the course, and "charge it to my tee time." It shares golfers and reports with the pro shop.',
  int:'<b>Built to plug in:</b> every system The Tradition already runs gets its own connection. Each one switches on by itself, so the build moves forward one connection at a time.',
@@ -732,14 +732,14 @@ function doBlock(k){
 }
 
 
-/* ===== LEAGUES & GROUPS (TeeUp) ===== */
+/* ===== LEAGUES & GROUPS ===== */
 V.league=()=>{
- const sg=S.golfers.filter(g=>g.tags.includes('Sunday Group'));
- return `<div class="grid" style="grid-template-columns:minmax(0,1fr) 400px;align-items:start" id="lgGrid">
+ const sg=S.golfers.filter(g=>g.tags.includes('Men’s League'));
+ return `<div id="lgGrid">
  <div>
-  <div class="card" style="border:2px solid var(--gold)"><div class="row"><span class="tag t-pd">Beta · tested live</span><span class="small muted">Sunday Group round · Sunday, Nov 29, 2026</span></div>
-   <h2 style="font-size:20px;margin-top:8px">TeeUp live scoring, built into the back office</h2>
-   <p class="muted" style="margin:0">The Sunday Group has played at The Tradition for 20 years. On Nov 29 one foursome scored their round live in TeeUp, from their phones and with no app to download. The organizer could watch every group's scores come in as they played.</p>
+  <div class="card" style="border:2px solid var(--gold)"><div class="row"><span class="tag t-pd">Built in</span><span class="small muted">Leagues, groups and outings</span></div>
+   <h2 style="font-size:20px;margin-top:8px">Live scoring, built into the back office</h2>
+   <p class="muted" style="margin:0">Groups score from their phones with no app to download, and the organizer and the clubhouse TV see every score as it comes in.</p>
   </div>
   <div class="grid g2" style="margin-top:16px">
    <div class="card"><h2>What golfers get</h2><div class="list">
@@ -749,9 +749,9 @@ V.league=()=>{
     <div><span class="li">${I('note')}</span><div><b>Round review</b><div class="small muted">Their closest rival and a game plan for next week</div></div></div>
    </div></div>
    <div class="card"><h2>What the club gets</h2><div class="list">
-    <div><span class="li">${I('tee')}</span><div><b>Group blocks on the tee sheet</b><div class="small muted">"Sunday Group — John" is already blocked on Sundays</div></div></div>
+    <div><span class="li">${I('tee')}</span><div><b>Group blocks on the tee sheet</b><div class="small muted">"Men’s League — John" is already blocked on Sundays</div></div></div>
     <div><span class="li">${I('receipt')}</span><div><b>Buy-ins at the register</b><div class="small muted">Green fees and game money on one ticket, or cash tracked for the organizer</div></div></div>
-    <div><span class="li">${I('users')}</span><div><b>Regulars become profiles</b><div class="small muted">${sg.length} Sunday Group golfers tagged in Golfers (sample)</div></div></div>
+    <div><span class="li">${I('users')}</span><div><b>Regulars become profiles</b><div class="small muted">${sg.length} Men’s League golfers tagged in Golfers (sample)</div></div></div>
     <div><span class="li">${I('tv')}</span><div><b>Clubhouse TV leaderboard</b><div class="small muted">Keeps players in the Pub & Grill after the round</div></div></div>
    </div></div>
   </div>
@@ -759,12 +759,9 @@ V.league=()=>{
    <tr><td><b>Weekday leagues</b></td><td class="muted">Seniors league and men's or ladies' nights, with weekly standings that carry over</td></tr>
    <tr><td><b>Outings</b></td><td class="muted">Charity scrambles get live boards for sponsors, and the results print at the turn</td></tr>
    <tr><td><b>Member-guest &amp; club championship</b></td><td class="muted">Flights, net and gross, posted to the board as the scores come in</td></tr>
-  </table>
-  <div class="row" style="margin-top:12px"><a class="btn" href="https://xhassan9.github.io/teeup/?demo" target="_blank" rel="noopener">Open TeeUp full screen</a><span class="small muted">The demo runs a simulated round with sample names</span></div></div>
+  </table></div>
  </div>
- <div class="card" style="padding:12px;background:#111;border-color:#111"><div style="color:#bbb;font-size:12px;text-align:center;margin-bottom:8px">What golfers see on their phone</div>
-  <div style="border-radius:28px;overflow:hidden;border:6px solid #2a2a2a;height:720px;background:#fff"><iframe src="https://xhassan9.github.io/teeup/?demo" title="TeeUp demo" style="width:100%;height:100%;border:0" loading="lazy"></iframe></div>
- </div></div>`;
+ </div>`;
 };
 
 
@@ -784,8 +781,8 @@ const CONNECTORS=[
   flow:[['in','eClub and Birthday Club members'],['out','Offers, birthday rewards, slow tee time pushes']],next:'Find out what sends the eClub emails today'},
  {id:'web',n:'Club website',c:'#7a1517',ab:'W',role:'thetraditiongolfclub.com',st:'plan',how:'Sign-up and inquiry forms on the site post straight into the back office',
   flow:[['in','Rewards and eClub sign-ups'],['in','Golf outing inquiries'],['out','Book button and live rates']],next:'Get access to the site'},
- {id:'teeup',n:'TeeUp live scoring',c:'#f97316',ab:'TU',role:'Leagues, groups, outings',st:'live',how:'Built by TAZ; tested on the course Nov 29',
-  flow:[['out','Group rosters from the tee sheet'],['in','Live scores, skins, payouts and results']],next:'Add the Sunday Group roster and league standings'},
+ {id:'score',n:'Live scoring',c:'#f97316',ab:'LS',role:'Leagues, groups, outings',st:'live',how:'Built into Tradition by TAZ',
+  flow:[['out','Group rosters from the tee sheet'],['in','Live scores, skins, payouts and results']],next:'Add league rosters and standings'},
  {id:'hw',n:'Printers & screens',c:'#57534e',ab:'HW',role:'Receipts, kitchen, clubhouse TV',st:'need',how:'Runs on the devices they already own',
   flow:[['out','Receipts, kitchen tickets, the leaderboard on the TV']],next:'Get the device list and photos of each counter'}
 ];
@@ -801,7 +798,7 @@ function hubSVG(){
 }
 V.int=()=>{
  const cnt=s=>CONNECTORS.filter(c=>c.st===s).length;
- const log=[['8:02 AM','TeeUp','Sunday Group roster sent (20 golfers)','live'],['7:55 AM','Card processing','Settlement for Sun, Nov 29 matched End of Day','demo'],['7:30 AM','Accounting','Daily sales summary exported','demo'],['Sun 6:14 PM','Club website','2 Rewards sign-ups, 1 outing inquiry','demo'],['Sun 9:31 AM','CourseRev','Online booking: 4 players at 10:52 AM','demo']];
+ const log=[['8:02 AM','Live scoring','Men’s league roster sent (20 golfers)','live'],['7:55 AM','Card processing','Settlement for Sun, Nov 22 matched End of Day','demo'],['7:30 AM','Accounting','Daily sales summary exported','demo'],['Sun 6:14 PM','Club website','2 Rewards sign-ups, 1 outing inquiry','demo'],['Sun 9:31 AM','CourseRev','Online booking: 4 players at 10:52 AM','demo']];
  const mig=[['Golfers & contact info','Lightspeed customer list'],['House accounts & balances','Lightspeed member accounts'],['Gift cards & rain checks','Lightspeed open balances'],['Pro shop inventory & costs','Lightspeed retail'],['Rate card & player types','Posted rates (loaded) + Lightspeed price sheets'],['Future tee times','Lightspeed tee sheet + CourseRev'],['Snack bar menu & modifiers','Lightspeed restaurant'],['Sales history (for reports)','Lightspeed reports export']];
  return `<div class="grid g4" style="margin-bottom:16px">
   <div class="card kpi"><div class="l">Connections mapped<span class="ic">${I('plug','sm')}</span></div><div class="v">${CONNECTORS.length}</div><div class="d">Everything The Tradition runs today</div></div>
@@ -835,7 +832,7 @@ V.loy=()=>{
  const memSpend=mem.reduce((a,g)=>a+g.spend,0),allSpend=S.golfers.reduce((a,g)=>a+g.spend,0);
  const cost=memSpend*vpp*(1-brk/100);
  const tc=LOY.tiers.map(x=>mem.filter(g=>tierOf(ptsOf(g))===x).length);
- const rules=[['slow','Double points on slow tee times','Mon–Thu after 2 PM and any time under 40% booked. Fills the light squares on the Reports heat map.'],['bday','Birthday Club reward','A birthday-month reward that folds the existing Birthday Club into Rewards'],['streak','Play-4 streak','4 rounds in a month earns a free large bucket'],['league','League & group play','+50 points per Sunday Group or league round scored in TeeUp'],['refer','Bring a friend','+100 points when a first-time golfer you refer plays'],['weather','Rain-out make-good','+50 points when a round is rained out (on top of the rain check)']];
+ const rules=[['slow','Double points on slow tee times','Mon–Thu after 2 PM and any time under 40% booked. Fills the light squares on the Reports heat map.'],['bday','Birthday Club reward','A birthday-month reward that folds the existing Birthday Club into Rewards'],['streak','Play-4 streak','4 rounds in a month earns a free large bucket'],['league','League & group play','+50 points per league or group round scored live'],['refer','Bring a friend','+100 points when a first-time golfer you refer plays'],['weather','Rain-out make-good','+50 points when a round is rained out (on top of the rain check)']];
  const g=mem.slice().sort((a,b)=>ptsOf(b)-ptsOf(a))[0];
  return `<div class="row" style="margin-bottom:16px"><div><div class="small muted">Draft plan · names, values and thresholds are yours to set</div><h2 style="font-size:22px;letter-spacing:-.02em">${LOY.name}</h2></div><span class="sp"></span><span class="tag t-ck">Planning</span></div>
  <div class="grid g4" style="margin-bottom:16px">
@@ -1094,7 +1091,7 @@ function reorder(){const l=Object.entries(S.inv).filter(([i,v])=>v.on<=v.re);if(
 
 /* ===== GOLFERS ===== */
 V.golf=()=>{
- const tags=['','Rewards','Sunday Group','Senior 60+','Twilight regular','Junior','Hero','eClub','Birthday Club','House account','Lapsed 45+ days'];
+ const tags=['','Rewards','Men’s League','Senior 60+','Twilight regular','Junior','Hero','eClub','Birthday Club','House account','Lapsed 45+ days'];
  const q=U.gq.toLowerCase();
  const list=S.golfers.filter(g=>(!q||g.n.toLowerCase().includes(q))&&(!U.gtag||(U.gtag==='Rewards'?isMem(g):U.gtag==='House account'?g.house>0:U.gtag==='Lapsed 45+ days'?daysAgo(g.last)>45:g.tags.includes(U.gtag)))).sort((a,b)=>b.spend-a.spend);
  return `<div class="row" style="margin-bottom:12px"><input style="max-width:280px" placeholder="Search golfers…" value="${esc(U.gq)}" oninput="U.gq=this.value;clearTimeout(window._gq);window._gq=setTimeout(()=>{render();const i=document.querySelector('#view input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},180)">
@@ -1230,13 +1227,13 @@ V.set=()=>`<div class="grid g2" style="align-items:start">
 const Tour={on:false,i:0,steps:[
  {tab:'today',t:'Your morning in one screen',p:'Players on the sheet, sales so far, open tee times and the things that need you, like low stock, no-shows and outing inquiries. It all comes from the same live data.'},
  {tab:'tee',t:'A tee sheet your staff will recognize',p:'The same rows they know today (time, four player spots, rate, status), but online, phone and walk-in bookings land on one sheet. Tap a time to book, check in, move or take payment. Each time slot locks when it\'s booked, and blocks for leagues or frost delays move golfers automatically.',sel:'.card'},
- {tab:'league',t:'Already tested on your course',p:'TeeUp live scoring ran during the Sunday Group round on Nov 29. Leagues, groups and outings get phone scoring and live leaderboards, tied to the tee sheet and register.'},
+ {tab:'league',t:'Live scoring for every group',p:'Leagues, groups and outings get phone scoring and live leaderboards, tied to the tee sheet and register.'},
  {tab:'pos',t:'A register that knows the tee sheet',p:'Green fees follow the day and time on your rate card. House accounts, gift cards and rain checks are tenders, and every sale takes stock down.',sel:'.ticket'},
  {tab:'grill',t:'A real upgrade for the snack bar',p:'Counter mode goes full screen with big buttons. Specials sit up top, sold-out items are one tap, the screen shows the cash change, and order numbers go up on a pickup board. Anyone can run it on their first day.',sel:'.gp'},
  {tab:'bays',t:'Toptracer Range on the same system',p:'All 15 bays on one board, rung up at the same register and counted in the same reports.',sel:'.bays'},
  {tab:'loy',t:'A rewards program built on real play',p:'One point per dollar everywhere on the property, tiers for regulars, and bonus points that fill slow tee times. It lives in the golfer\'s phone wallet.'},
  {tab:'int',t:'Built to plug into what they run today',p:'Lightspeed, online booking, card processing, Toptracer, accounting and email each get their own connection. Each one switches on by itself.',sel:'.hub'},
- {tab:'golf',t:'Every golfer, one profile',p:'Rounds, spend, last visit, house account, rain checks, and whether they\'re in the eClub, Birthday Club or Sunday Group.'},
+ {tab:'golf',t:'Every golfer, one profile',p:'Rounds, spend, last visit, house account, rain checks, and whether they\'re in the eClub, Birthday Club or Men’s League.'},
  {tab:'mkt',t:'Fill slow tee times on purpose',p:'Audiences build themselves, like lapsed golfers or twilight regulars. Send in the club\'s colors and track the bookings that come back.'},
  {tab:'eod',t:'Close the day in two minutes',p:'Count the drawer, see over/short against the register, and print the Z-report or export it to QuickBooks.'},
  {tab:'rep',t:'Numbers ownership actually asks for',p:'Rounds, revenue per round, where the money comes from, and a tee sheet heat map for the week ahead.'}
